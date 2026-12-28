@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2c1a0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أطلس 2027">
+<title>أطلس المبرمج 2027 — خارطة طريق Angela Yu والمشاريع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment-light: #f2e4c4;
+    --parchment-mid: #e6d2a5;
+    --parchment-dark: #d9bf8e;
+    --ink: #2f1d10;
+    --ink-soft: #5a3a21;
+    --leather-top: #462c1a;
+    --leather-bot: #27160b;
+    --sage: #4d6644;
+    --teal: #2e646e;
+    --amber: #b86a27;
+    --terracotta: #9c3a28;
+    --gold: #d4a024;
+    --gold-bright: #f4ca52;
+    --code-bg: #1e1712;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #1d1108;
+    color: var(--ink);
+    font-family: "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.07;
+    background-image:
+      repeating-radial-gradient(circle at 17% 32%, rgba(47,29,16,0.24) 0, transparent 2px, transparent 5px),
+      repeating-radial-gradient(circle at 82% 68%, rgba(47,29,16,0.18) 0, transparent 1px, transparent 4px);
+  }
+
+  /* Sticky Stitched Leather HUD */
+  .hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: linear-gradient(180deg, var(--leather-top) 0%, var(--leather-bot) 100%);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.62);
+    color: #f6e7c4;
+  }
+
+  .hud::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 3px;
+    border-bottom: 1.5px dashed rgba(212, 160, 36, 0.45);
+    pointer-events: none;
+  }
+
+  .hud-inner {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 8px 12px 10px;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-progress {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hud-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #f6e7c4;
+    margin-bottom: 3px;
+  }
+
+  .hud-meta .pct {
+    color: var(--gold-bright);
+    flex-shrink: 0;
+  }
+
+  .hud-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: #d8bf8c;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-region {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 8px;
+  }
+
+  .progress-track {
+    height: 7px;
+    background: #1a0f07;
+    border: 1px solid #8a6428;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(270deg, var(--amber) 0%, var(--gold) 55%, var(--gold-bright) 100%);
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .hud-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+    background: linear-gradient(180deg, #5d3b23 0%, #3d2514 100%);
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+
+  .hud-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Pinned compact Daily Strip inside HUD */
+  .pinned-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: rgba(20, 11, 5, 0.54);
+    border: 1px solid rgba(212, 160, 36, 0.35);
+    font-size: 11px;
+    color: #f3e2bb;
+  }
+
+  .strip-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .strip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8a6428;
+    flex-shrink: 0;
+  }
+
+  .strip-dot.on {
+    background: #98c379;
+    box-shadow: 0 0 6px rgba(152, 195, 121, 0.8);
+  }
+
+  .strip-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .strip-link {
+    background: none;
+    border: none;
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  /* Collapsible Daily Tasks Widget Drawer */
+  .goals-drawer {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.28s ease, opacity 0.2s ease, margin-top 0.25s ease;
+  }
+
+  .goals-drawer.open {
+    max-height: 480px;
+    opacity: 1;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(212, 160, 36, 0.45);
+    overflow-y: auto;
+  }
+
+  .drawer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .chip-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 160, 36, 0.65);
+    background: #28170b;
+    color: #f3e2bb;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .chip-btn.active {
+    background: var(--sage);
+    border-color: #a9bf8f;
+    color: #f5f9ef;
+  }
+
+  .chip-btn.yt {
+    border-color: #c87b4a;
+    color: #ffd7b3;
+  }
+
+  .low-energy-banner {
+    display: none;
+    margin-bottom: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(77, 102, 68, 0.38);
+    border: 1px solid #96b078;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #ecf5e1;
+  }
+
+  .low-energy-banner.show {
+    display: block;
+  }
+
+  /* Lightweight Daily Task Widget Card */
+  .daily-widget-card {
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: rgba(244, 231, 201, 0.96);
+    border: 1.5px solid var(--gold);
+    color: var(--ink);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .dw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .dw-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--leather-bot);
+  }
+
+  .dw-coded-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .dw-pill {
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 99px;
+    border: 1px solid rgba(47, 29, 16, 0.35);
+    background: #ead5a7;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .dw-pill.on {
+    background: var(--sage);
+    border-color: #3f4e30;
+    color: #f7fbf2;
+  }
+
+  .dw-add-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+
+  .dw-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(47, 29, 16, 0.35);
+    background: #fffaf0;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .dw-add-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid var(--leather-bot);
+    background: var(--leather-top);
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .dw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 135px;
+    overflow-y: auto;
+  }
+
+  .dw-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 7px;
+    background: rgba(255, 250, 238, 0.88);
+    border: 1px solid rgba(47, 29, 16, 0.18);
+    font-size: 12px;
+  }
+
+  .dw-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--sage);
+    flex-shrink: 0;
+  }
+
+  .dw-item-text {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .dw-item.done .dw-item-text {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  .dw-act {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 5px;
+  }
+
+  .dw-act.del {
+    color: var(--terracotta);
+  }
+
+  /* Main Parchment + Tech Blueprint Map Frame */
+  .map-shell {
+    max-width: 540px;
+    margin: 0 auto;
+    padding-top: 108px;
+    position: relative;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 3%, rgba(244, 202, 82, 0.22) 0%, transparent 40%),
+      radial-gradient(ellipse at 20% 25%, rgba(46, 100, 110, 0.14) 0%, transparent 38%),
+      radial-gradient(ellipse at 80% 52%, rgba(184, 106, 39, 0.14) 0%, transparent 42%),
+      radial-gradient(ellipse at 30% 78%, rgba(77, 102, 68, 0.14) 0%, transparent 40%),
+      linear-gradient(180deg, #efe0be 0%, #e7d3a7 35%, #e2cb9a 70%, #d9be8b 100%);
+    box-shadow:
+      0 0 60px rgba(0, 0, 0, 0.85),
+      inset 0 0 70px rgba(47, 29, 16, 0.34),
+      inset 0 0 18px rgba(39, 22, 11, 0.45);
+    border-left: 3px solid #3b2514;
+    border-right: 3px solid #3b2514;
+  }
+
+  /* Blueprint + Circuit subtle background grid */
+  .grid-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+      linear-gradient(to right, rgba(46, 100, 110, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(46, 100, 110, 0.08) 1px, transparent 1px),
+      radial-gradient(circle at 50% 50%, rgba(47, 29, 16, 0.06) 1.2px, transparent 1.2px);
+    background-size: 56px 56px, 56px 56px, 28px 28px;
+  }
+
+  .map-canvas {
+    position: relative;
+    width: 100%;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Cartographic Region Ribbons */
+  .region-banner {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 26px);
+    max-width: 440px;
+    z-index: 10;
+    background: linear-gradient(180deg, #f7ebd0 0%, #e2cb9c 100%);
+    border: 2px solid var(--ink-soft);
+    border-radius: 8px;
+    padding: 8px 11px;
+    color: var(--ink);
+    box-shadow:
+      0 5px 14px rgba(44, 26, 14, 0.32),
+      inset 0 0 0 1.5px rgba(212, 160, 36, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .region-banner::before,
+  .region-banner::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+  .region-banner::before { left: -5px; }
+  .region-banner::after { right: -5px; }
+
+  .region-banner.summit-banner {
+    background: linear-gradient(180deg, #5d3a1c 0%, #38200d 100%);
+    border-color: var(--gold-bright);
+    color: #faebc6;
+    box-shadow: 0 6px 20px rgba(212, 160, 36, 0.5), inset 0 1px 0 rgba(255,232,160,0.5);
+  }
+
+  .region-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .region-emblem {
+    width: 36px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    background: rgba(47, 29, 16, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .region-banner.summit-banner .region-emblem {
+    background: rgba(244, 202, 82, 0.18);
+  }
+
+  .region-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .region-dates {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .region-banner.summit-banner .region-dates {
+    color: #e6c882;
+  }
+
+  .region-pill {
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--leather-bot);
+    color: var(--gold-bright);
+    border: 1px solid var(--gold);
+    padding: 3px 9px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+
+  /* Checkpoint Nodes */
+  .node-wrap {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 12;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    touch-action: manipulation;
+  }
+
+  .node-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    border: 3px solid var(--ink-soft);
+    background: radial-gradient(circle at 32% 28%, #fbf1d6 0%, #e4cb98 70%, #cbb076 100%);
+    color: var(--ink);
+    box-shadow: 0 4px 10px rgba(44, 26, 14, 0.35), inset 0 1px 2px rgba(255,255,255,0.65);
+    transition: transform 0.14s ease;
+    flex-shrink: 0;
+  }
+
+  .node-wrap:active .node-btn {
+    transform: scale(0.92);
+  }
+
+  .node-wrap.active .node-btn {
+    border-color: var(--gold);
+    background: radial-gradient(circle at 32% 28%, #fff7da 0%, var(--gold-bright) 68%, var(--gold) 100%);
+    color: #2b1808;
+    animation: pulse-brass 2s infinite;
+  }
+
+  @keyframes pulse-brass {
+    0%   { box-shadow: 0 0 0 0 rgba(212, 160, 36, 0.72), 0 5px 14px rgba(130, 82, 10, 0.45); }
+    70%  { box-shadow: 0 0 0 13px rgba(212, 160, 36, 0), 0 5px 14px rgba(130, 82, 10, 0.45); }
+    100% { box-shadow: 0 0 0 0 rgba(212, 160, 36, 0), 0 5px 14px rgba(130, 82, 10, 0.45); }
+  }
+
+  .node-wrap.completed .node-btn {
+    border-color: var(--gold-bright);
+    background: radial-gradient(circle at 32% 28%, #c9523c 0%, var(--terracotta) 62%, #6e2418 100%);
+    color: #fdf1d6;
+    box-shadow: 0 4px 10px rgba(74, 20, 12, 0.48), inset 0 1px 2px rgba(255,210,190,0.35);
+  }
+
+  .node-wrap.summit .node-btn {
+    width: 66px;
+    height: 66px;
+    border: 4px solid var(--gold-bright);
+    background: radial-gradient(circle at 32% 28%, #fff5c8 0%, var(--gold-bright) 52%, var(--amber) 100%);
+    color: #2c1a0e;
+    box-shadow: 0 0 24px rgba(212, 160, 36, 0.65), 0 6px 16px rgba(44, 26, 14, 0.5);
+  }
+
+  .node-label {
+    position: absolute;
+    width: 162px;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--ink);
+    background: rgba(249, 239, 215, 0.95);
+    border: 1.2px solid rgba(90, 58, 33, 0.38);
+    border-radius: 8px;
+    padding: 5px 8px;
+    box-shadow: 0 3px 8px rgba(44, 26, 14, 0.18);
+  }
+
+  .node-wrap.label-right .node-label { left: 56px; text-align: right; }
+  .node-wrap.label-left .node-label  { right: 56px; text-align: right; }
+  .node-wrap.label-top .node-label {
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 245px;
+    text-align: center;
+    background: linear-gradient(180deg, #52331b 0%, #38200d 100%);
+    color: #fae8be;
+    border: 1.5px solid var(--gold-bright);
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+
+  .node-tag {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 99px;
+    margin-bottom: 2px;
+    background: rgba(46, 100, 110, 0.14);
+    color: var(--teal);
+  }
+
+  .node-tag.self {
+    background: rgba(156, 58, 40, 0.14);
+    color: var(--terracotta);
+  }
+
+  .node-subcount {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--sage);
+    margin-top: 2px;
+  }
+
+  .node-wrap.label-top .node-subcount {
+    color: var(--gold-bright);
+  }
+
+  .node-timeframe {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    color: #5a3a21;
+    background: rgba(212, 160, 36, 0.22);
+    border: 1px solid rgba(184, 106, 39, 0.35);
+    border-radius: 5px;
+    padding: 1px 5px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .node-guide-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 5px;
+    width: 100%;
+    padding: 3px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(46, 100, 110, 0.45);
+    background: rgba(46, 100, 110, 0.12);
+    color: var(--teal);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .node-wrap.label-top .node-guide-btn {
+    background: rgba(244, 202, 82, 0.18);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  .node-note-dot {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--sage);
+    border: 2px solid #f7ebd0;
+  }
+
+  /* Footer with Map Key / Legend (NO Reset button here) */
+  .map-footer {
+    position: relative;
+    z-index: 10;
+    padding: 20px 16px 40px;
+    border-top: 2px dashed rgba(47, 29, 16, 0.35);
+    background: linear-gradient(180deg, rgba(217,191,142,0.5) 0%, rgba(190,158,102,0.65) 100%);
+    text-align: center;
+  }
+
+  .legend-box {
+    max-width: 410px;
+    margin: 0 auto 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(246, 235, 208, 0.88);
+    border: 1.5px solid rgba(47, 29, 16, 0.35);
+    text-align: right;
+  }
+
+  .legend-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 0 0 8px;
+    text-align: center;
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .leg-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .leg-done   { background: var(--terracotta); border: 2px solid var(--gold-bright); }
+  .leg-active { background: var(--gold-bright); border: 2px solid var(--gold); box-shadow: 0 0 6px rgba(212,160,36,0.7); }
+  .leg-next   { background: #e8d2a2; border: 2px solid var(--ink-soft); }
+  .leg-summit { background: linear-gradient(135deg, #fff5c8, var(--amber)); border: 2px solid var(--gold-bright); }
+
+  .footer-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  /* Bottom Sheet / Modals */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 13, 6, 0.72);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #f6ead0 0%, #e5cf9f 100%);
+    border-top: 3px solid var(--gold);
+    border-left: 2px solid var(--leather-top);
+    border-right: 2px solid var(--leather-top);
+    border-radius: 18px 18px 0 0;
+    padding: 14px 16px 24px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.65);
+    transform: translateY(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sheet-backdrop.open .sheet {
+    transform: translateY(0);
+  }
+
+  .sheet-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(47, 29, 16, 0.35);
+    margin: 0 auto 10px;
+  }
+
+  .sheet-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .badge-region {
+    background: var(--leather-bot);
+    color: var(--gold-bright);
+    padding: 3px 9px;
+    border-radius: 99px;
+  }
+
+  .badge-time {
+    background: rgba(46, 100, 110, 0.14);
+    color: var(--teal);
+    padding: 3px 9px;
+    border-radius: 99px;
+  }
+
+  .sheet-title {
+    font-size: 19px;
+    font-weight: 900;
+    margin: 4px 0 10px;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .sheet-moment-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    background: rgba(255, 250, 238, 0.82);
+    border: 1px solid rgba(47, 29, 16, 0.24);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .sheet-moment-art {
+    width: 52px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #e9d5a8;
+    border: 1px solid rgba(47, 29, 16, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheet-why {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #3d2614;
+    background: rgba(77, 102, 68, 0.14);
+    border-right: 3.5px solid var(--sage);
+    border-radius: 7px 0 0 7px;
+    padding: 8px 11px;
+    margin: 0 0 10px;
+  }
+
+  .sheet-build-box {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #1f3c42;
+    background: rgba(46, 100, 110, 0.12);
+    border: 1px solid rgba(46, 100, 110, 0.3);
+    border-right: 3.5px solid var(--teal);
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin: 0 0 12px;
+  }
+
+  .sheet-build-box strong {
+    display: block;
+    font-size: 11.5px;
+    color: var(--teal);
+    margin-bottom: 2px;
+  }
+
+  /* Detailed Execution + AI Guide Accordion */
+  .guide-toggle-btn {
+    width: 100%;
+    min-height: 42px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1.5px solid var(--gold);
+    background: linear-gradient(180deg, #4b2f1b 0%, #2d1a0d 100%);
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .guide-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(255, 250, 238, 0.92);
+    border: 1.5px solid rgba(212, 160, 36, 0.55);
+  }
+
+  .guide-panel.open {
+    display: flex;
+  }
+
+  .guide-step {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(230, 210, 165, 0.35);
+    border-right: 3px solid var(--amber);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .guide-step.how {
+    border-right-color: var(--teal);
+  }
+
+  .guide-step.ai {
+    border-right-color: var(--sage);
+    background: rgba(77, 102, 68, 0.1);
+  }
+
+  .guide-step-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    margin-bottom: 3px;
+    color: var(--leather-bot);
+  }
+
+  /* Freedom to Choose Your Own Project Box */
+  .custom-proj-box {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(184, 106, 39, 0.1);
+    border: 1.5px dashed rgba(156, 58, 40, 0.5);
+  }
+
+  .custom-proj-box.show {
+    display: block;
+  }
+
+  .custom-proj-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(47, 29, 16, 0.3);
+    background: #fffaf0;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .custom-proj-input:focus {
+    border-color: var(--gold);
+  }
+
+  .section-lbl {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    margin: 0 0 6px;
+  }
+
+  .subtasks {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .subtask-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 249, 235, 0.78);
+    border: 1px solid rgba(47, 29, 16, 0.25);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .subtask-item input {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--sage);
+    flex-shrink: 0;
+  }
+
+  .subtask-item.checked span {
+    text-decoration: line-through;
+    opacity: 0.62;
+  }
+
+  .sheet-note {
+    width: 100%;
+    min-height: 68px;
+    resize: vertical;
+    background: rgba(255, 249, 235, 0.85);
+    border: 1.5px solid rgba(47, 29, 16, 0.32);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--ink);
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .sheet-note:focus {
+    border-color: var(--gold);
+  }
+
+  .sheet-primary {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .btn-complete {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 10px;
+    border: 2px solid var(--gold-bright);
+    background: linear-gradient(180deg, #b84a33 0%, var(--terracotta) 60%, #732619 100%);
+    color: #fdf1d6;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-complete.ready {
+    box-shadow: 0 0 16px rgba(212, 160, 36, 0.8);
+    border-color: #fff2b2;
+  }
+
+  .btn-complete.undo {
+    background: linear-gradient(180deg, #5c3c22 0%, #3b2514 100%);
+    border-color: var(--gold);
+  }
+
+  .btn-close {
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--ink-soft);
+    background: rgba(240, 224, 189, 0.85);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .sheet-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1px solid rgba(47, 29, 16, 0.35);
+    background: rgba(255, 248, 232, 0.6);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* Settings Modal & 3-Step Reset */
+  .settings-card {
+    background: rgba(255, 250, 238, 0.85);
+    border: 1.5px solid rgba(47, 29, 16, 0.25);
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .settings-card h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .settings-card p {
+    margin: 0 0 10px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .settings-btn {
+    flex: 1;
+    min-width: 130px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--leather-top);
+    background: var(--leather-bot);
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .danger-zone {
+    border-color: rgba(156, 58, 40, 0.55);
+    background: rgba(156, 58, 40, 0.08);
+  }
+
+  .danger-zone h3 {
+    color: var(--terracotta);
+  }
+
+  .reset-steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .reset-step-pill {
+    flex: 1;
+    text-align: center;
+    padding: 4px 6px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(47, 29, 16, 0.12);
+    color: var(--ink-soft);
+  }
+
+  .reset-step-pill.active {
+    background: var(--terracotta);
+    color: #fff6e6;
+  }
+
+  .danger-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 9px;
+    border: 2px solid var(--terracotta);
+    background: #fff4ef;
+    color: var(--terracotta);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .danger-btn.armed {
+    background: var(--terracotta);
+    color: #fff7e8;
+  }
+
+  .cancel-reset-btn {
+    width: 100%;
+    margin-top: 7px;
+    min-height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(47, 29, 16, 0.3);
+    background: rgba(255, 250, 238, 0.8);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+  }
+
+  .cancel-reset-btn.show {
+    display: block;
+  }
+
+  /* AI Projects & Readiness Modal */
+  .tabs-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    min-height: 38px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(47, 29, 16, 0.3);
+    background: rgba(255, 250, 238, 0.6);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--leather-bot);
+    color: var(--gold-bright);
+    border-color: var(--gold);
+  }
+
+  .proj-card {
+    background: rgba(255, 250, 238, 0.9);
+    border: 1.5px solid rgba(47, 29, 16, 0.25);
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 10px;
+  }
+
+  .proj-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .proj-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .proj-lvl {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(46, 100, 110, 0.15);
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+
+  .proj-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+  }
+
+  .proj-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .proj-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #ebd8ae;
+    color: var(--ink);
+  }
+
+  .copy-prompt-btn {
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--sage);
+    background: rgba(77, 102, 68, 0.14);
+    color: var(--sage);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translate(-50%, 16px);
+    background: #27160b;
+    color: #faebc6;
+    border: 1.5px solid var(--gold);
+    border-radius: 99px;
+    padding: 9px 18px;
+    font-size: 12px;
+    font-weight: 800;
+    z-index: 120;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<!-- Sticky Stitched Leather HUD -->
+<header class="hud">
+  <div class="hud-inner">
+    <div class="hud-row">
+      <div class="hud-progress">
+        <div class="hud-meta">
+          <span id="progText">0/30 محطة</span>
+          <span class="pct" id="progPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progFill"></div>
+        </div>
+        <div class="hud-sub">
+          <span class="hud-region" id="hudRegion">المنطقة 1: Git و APIs</span>
+          <span id="hudLastActive">جاهز للانطلاق</span>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button type="button" class="hud-btn" id="jumpBtn" title="الانتقال للمحطة الحالية" aria-label="الانتقال للمحطة الحالية">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <button type="button" class="hud-btn" id="projectsBtn" title="مشاريع مقترحة بمساعدة الذكاء الاصطناعي">مشاريع AI</button>
+        <button type="button" class="hud-btn" id="goalsBtn" aria-expanded="false">المهام</button>
+        <button type="button" class="hud-btn" id="settingsBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Pinned compact daily check-in strip -->
+    <div class="pinned-strip">
+      <div class="strip-status">
+        <span class="strip-dot" id="stripDot"></span>
+        <span id="stripText">برمجت اليوم؟ ليس بعد</span>
+      </div>
+      <div class="strip-actions">
+        <button type="button" class="strip-link" id="stripOpenBtn">مهام اليوم</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Daily Tasks Widget Drawer -->
+    <div class="goals-drawer" id="goalsDrawer">
+      <div class="drawer-tools">
+        <button type="button" class="chip-btn" id="lowEnergyBtn">يوم طاقة منخفضة</button>
+        <button type="button" class="chip-btn yt" id="ytBtn">يوتيوب: خامل</button>
+        <button type="button" class="chip-btn" id="copyRuleBtn">نسخ قاعدة المعلم الذكي</button>
+      </div>
+      <div class="low-energy-banner" id="lowEnergyBanner">
+        افتح المشروع ورتّب ملفاً واحداً أو اكتب خطة من 3 أسطر للغد — حافظ على الاستمرارية بدون أي ضغط.
+      </div>
+
+      <section class="daily-widget-card" id="dailyWidget" aria-label="مهام اليوم">
+        <div class="dw-head">
+          <span class="dw-title">المهام اليومية السريعة</span>
+          <span id="dwCount" style="font-size:11px;font-weight:800;color:var(--sage);">0/0</span>
+        </div>
+        <div class="dw-coded-row">
+          <button type="button" class="dw-pill" id="codedTodayBtn">برمجت اليوم؟ لا</button>
+          <button type="button" class="dw-pill" data-dur="15د">15د</button>
+          <button type="button" class="dw-pill" data-dur="30د">30د</button>
+          <button type="button" class="dw-pill" data-dur="1س">1س</button>
+          <button type="button" class="dw-pill" data-dur="2س+">2س+</button>
+        </div>
+        <form class="dw-add-row" id="dwForm">
+          <input type="text" class="dw-input" id="dwInput" placeholder="أضف مهمة لليوم (مثلاً: إنهاء درسين من القسم 28)..." maxlength="110">
+          <button type="submit" class="dw-add-btn" id="dwSubmitBtn">إضافة</button>
+        </form>
+        <div class="dw-list" id="dwList"></div>
+      </section>
+    </div>
+  </div>
+</header>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+
+<!-- Parchment + Programming Blueprint Map Frame -->
+<main class="map-shell">
+  <div class="grid-lines"></div>
+  <div class="map-canvas" id="mapCanvas">
+    <svg class="map-svg" id="mapSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <footer class="map-footer">
+    <div class="legend-box">
+      <h3 class="legend-title">دليل الخريطة</h3>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="leg-dot leg-done"></span>محطة مكتملة</div>
+        <div class="legend-item"><span class="leg-dot leg-active"></span>المحطة الحالية</div>
+        <div class="legend-item"><span class="leg-dot leg-next"></span>محطة قادمة</div>
+        <div class="legend-item"><span class="leg-dot leg-summit"></span>قمة الإنجاز (Godot)</div>
+      </div>
+    </div>
+    <p class="footer-sub">خريطة تعلم كورس Angela Yu + مشاريعك الذاتية 2027 &bull; اصعد للأعلى نحو القمة</p>
+  </footer>
+</main>
+
+<!-- Checkpoint Detail Bottom Sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-badges">
+      <span class="badge-region" id="sheetRegion"></span>
+      <span class="badge-time" id="sheetTime"></span>
+    </div>
+    <h2 class="sheet-title" id="sheetTitle"></h2>
+    <div class="sheet-moment-card">
+      <div class="sheet-moment-art" id="sheetMomentArt"></div>
+      <div>
+        <div style="font-weight:800;color:var(--ink);margin-bottom:2px;" id="sheetMomentCaption">تفاصيل المرحلة</div>
+        <div id="sheetMomentHint">علامة إنجاز برمجية في رحلتك لعام 2027.</div>
+      </div>
+    </div>
+    <p class="sheet-why" id="sheetWhy"></p>
+
+    <div class="sheet-build-box" id="sheetBuildBox">
+      <strong>ماذا يجب أن تكون قادراً على بنائه بعد هذه المحطة؟</strong>
+      <span id="sheetBuildText"></span>
+    </div>
+
+    <button type="button" class="guide-toggle-btn" id="guideToggleBtn" aria-expanded="false">
+      <span>📖 دليل التنفيذ: ايش أسوي، كيف أسويه، ومساعدة AI</span>
+      <span id="guideArrow">▼</span>
+    </button>
+    <div class="guide-panel" id="guidePanel">
+      <div class="guide-step">
+        <div class="guide-step-title">🎯 ايش لازم أسوي؟</div>
+        <div id="guideWhat"></div>
+      </div>
+      <div class="guide-step how">
+        <div class="guide-step-title">🛠️ كيف أسويه خطوة بخطوة؟</div>
+        <div id="guideHow"></div>
+      </div>
+      <div class="guide-step ai">
+        <div class="guide-step-title">🤖 كيف أستعين بالذكاء الاصطناعي؟</div>
+        <div id="guideAi" style="margin-bottom:7px;"></div>
+        <button type="button" class="copy-prompt-btn" id="guideCopyPromptBtn">نسخ برومبت المساعد الذكي لهذه المحطة</button>
+      </div>
+    </div>
+
+    <div class="custom-proj-box" id="customProjBox">
+      <div class="section-lbl" style="color:var(--terracotta);margin-bottom:4px;">🎨 مشروعك باختيارك الحر — التقنيات المطلوبة فقط:</div>
+      <div class="proj-tags" id="customProjTechs" style="margin-bottom:6px;"></div>
+      <div style="font-size:11.5px;color:var(--ink-soft);">اختر أي فكرة تطبيق تعجبك (متجر، مذكرة، متتبع رياضة، مكتبة ألعاب...) واكتب اسمها هنا:</div>
+      <input type="text" class="custom-proj-input" id="customProjInput" placeholder="اكتب فكرة تطبيقك التي اخترتها (تُحفظ تلقائياً)...">
+    </div>
+
+    <div class="section-lbl">معايير الإنجاز (المهام الفرعية)</div>
+    <div class="subtasks" id="sheetSubtasks"></div>
+
+    <div class="section-lbl">ملاحظاتك الشخصية (تُحفظ تلقائياً)</div>
+    <textarea class="sheet-note" id="sheetNote" placeholder="سجّل الأخطاء التي حللتها، روابط GitHub، أو أفكار لمشاريعك..."></textarea>
+
+    <div class="sheet-primary">
+      <button type="button" class="btn-complete" id="sheetCompleteBtn">تحديد المحطة كمكتملة</button>
+      <button type="button" class="btn-close" id="sheetCloseBtn">إغلاق</button>
+    </div>
+    <div class="sheet-nav">
+      <button type="button" class="nav-btn" id="prevBtn">المحطة السابقة &rarr;</button>
+      <button type="button" class="nav-btn" id="nextBtn">&larr; المحطة التالية</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal (Contains 3-Confirmation Reset + Backup) -->
+<div class="sheet-backdrop" id="settingsBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="settingsTitle">⚙️ الإعدادات والنسخ الاحتياطي</h2>
+
+    <div class="settings-card">
+      <h3>النسخ الاحتياطي والاستعادة</h3>
+      <p>احفظ تقدمك وملاحظاتك ومهامك اليومية كملف JSON أو استعد نسخة سابقة في أي وقت.</p>
+      <div class="settings-row">
+        <button type="button" class="settings-btn" id="exportBtn">تصدير نسخة (JSON)</button>
+        <button type="button" class="settings-btn" id="importBtn">استيراد نسخة (JSON)</button>
+      </div>
+    </div>
+
+    <div class="settings-card danger-zone">
+      <h3>منطقة الخطر — إعادة ضبط الإنجاز</h3>
+      <p id="resetDesc">لمسح جميع المحطات المكتملة والملاحظات والبدء من الصفر، يجب تأكيد العملية 3 مرات متتالية لحماية تقدمك.</p>
+      <div class="reset-steps" aria-label="خطوات التأكيد">
+        <div class="reset-step-pill" id="rStep1">تأكيد 1/3</div>
+        <div class="reset-step-pill" id="rStep2">تأكيد 2/3</div>
+        <div class="reset-step-pill" id="rStep3">تأكيد 3/3</div>
+      </div>
+      <button type="button" class="danger-btn" id="resetBtn">إعادة ضبط الإنجاز (الخطوة 1 من 3)</button>
+      <button type="button" class="cancel-reset-btn" id="cancelResetBtn">إلغاء إعادة الضبط</button>
+    </div>
+
+    <button type="button" class="btn-close" id="settingsCloseBtn" style="width:100%;">إغلاق الإعدادات</button>
+  </div>
+</div>
+
+<!-- AI Projects & Readiness Modal -->
+<div class="sheet-backdrop" id="projectsBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="projectsTitle">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="projectsTitle">🎨 اختر مشروعك + التقنيات المطلوبة</h2>
+    <div class="tabs-bar">
+      <button type="button" class="tab-btn active" id="tabProjBtn">مشاريعك الحرة (التقنيات)</button>
+      <button type="button" class="tab-btn" id="tabReadyBtn">الإطار الزمني وقدراتك</button>
+    </div>
+    <div id="projectsContent"></div>
+    <button type="button" class="btn-close" id="projectsCloseBtn" style="width:100%;margin-top:8px;">إغلاق</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  var KEY = "builders_atlas_2027_ar_v4";
+  var AI_RULE = "لا تعطني الكود كاملاً دفعة واحدة. اشرح لي المنطق والخطوة التالية فقط، وأعطني تلميحاً صغيراً عندما أعلق، واشرح لي سبب أي خطأ يظهر بدلاً من إعادة كتابة الكود عني.";
+  var YT_STATES = ["خامل", "تصوير لقطات", "تعليق صوتي", "مونتاج أولي", "تم النشر"];
+
+  // 6 Regions built from Angela Yu's remaining sections (27–36) -> Self-Made AI Projects -> Mobile -> Godot
+  var REGIONS = [
+    { id: 1, kind: "git",    name: "المنطقة 1: كورس Angela Yu (الأقسام 27–30)", sub: "Git و GitHub وواجهات الـ APIs", dates: "1 – 20 يناير 2027 (3 أسابيع)", ids: [1,2,3,4,5] },
+    { id: 2, kind: "db",     name: "المنطقة 2: كورس Angela Yu (الأقسام 31–35)", sub: "SQL و PostgreSQL والأمان", dates: "21 يناير – 18 فبراير 2027 (4 أسابيع)", ids: [6,7,8,9,10,11] },
+    { id: 3, kind: "react",  name: "المنطقة 3: كورس Angela Yu (القسم 36)", sub: "إتقان React.js وختم الكورس", dates: "19 فبراير – 18 مارس 2027 (4 أسابيع)", ids: [12,13,14,15] },
+    { id: 4, kind: "build",  name: "المنطقة 4: مشاريعك الذاتية باختيارك الحر", sub: "أنت تختار الفكرة + تطبيق التقنيات مع AI", dates: "19 مارس – 25 مايو 2027 (~9 أسابيع)", ids: [16,17,18,19,20,21] },
+    { id: 5, kind: "mobile", name: "المنطقة 5: الجسر إلى الموبايل والنشر", sub: "React Native و Expo والمنطقة الآمنة", dates: "26 مايو – 15 يوليو 2027 (~7 أسابيع)", ids: [22,23,24,25,26] },
+    { id: 6, kind: "summit", name: "المنطقة 6: قمة الإنجاز — Godot", sub: "الهدف النهائي: صناعة الألعاب", dates: "16 يوليو – 30 أغسطس 2027 (~6 أسابيع)", ids: [27,28,29,30], summit: true }
+  ];
+
+  // Timeframe for each checkpoint (Jan 2027 -> Aug 2027)
+  var TIMEFRAMES = {
+    1: "الأسبوع 1 • 1–4 يناير",
+    2: "الأسبوع 1–2 • 5–9 يناير",
+    3: "الأسبوع 2 • 10–13 يناير",
+    4: "الأسبوع 3 • 14–17 يناير",
+    5: "الأسبوع 3 • 18–20 يناير",
+    6: "الأسبوع 4 • 21–22 يناير",
+    7: "الأسبوع 4 • 23–26 يناير",
+    8: "الأسبوع 5 • 27 يناير – 1 فبراير",
+    9: "الأسبوع 5–6 • 2–7 فبراير",
+    10: "الأسبوع 6–7 • 8–12 فبراير",
+    11: "الأسبوع 7 • 13–18 فبراير",
+    12: "الأسبوع 8 • 19–25 فبراير",
+    13: "الأسبوع 9 • 26 فبراير – 4 مارس",
+    14: "الأسبوع 10 • 5–11 مارس",
+    15: "الأسبوع 11 • 12–18 مارس",
+    16: "الأسبوع 12–13 • 19 مارس – 1 أبريل",
+    17: "الأسبوع 14 • 2–8 أبريل",
+    18: "الأسبوع 15–16 • 9–22 أبريل",
+    19: "الأسبوع 17 • 23–29 أبريل",
+    20: "الأسبوع 18–19 • 30 أبريل – 14 مايو",
+    21: "الأسبوع 20 • 15–25 مايو",
+    22: "الأسبوع 21 • 26 مايو – 2 يونيو",
+    23: "الأسبوع 22–23 • 3–14 يونيو",
+    24: "الأسبوع 24 • 15–24 يونيو",
+    25: "الأسبوع 25–26 • 25 يونيو – 5 يوليو",
+    26: "الأسبوع 27 • 6–15 يوليو",
+    27: "الأسبوع 28 • 16–24 يوليو",
+    28: "الأسبوع 29–30 • 25 يوليو – 5 أغسطس",
+    29: "الأسبوع 31–32 • 6–20 أغسطس",
+    30: "الأسبوع 33 • 21–30 أغسطس"
+  };
+
+  // Required Tech Stack for open-ended self-made project checkpoints (User chooses the app idea freely!)
+  var PROJECT_TECHS = {
+    5:  ["Node.js", "Express", "REST (GET/POST/PUT/DELETE)", "JSON", "Postman"],
+    15: ["React (Vite)", "Express API", "PostgreSQL (pg)", "CORS", "fetch / Axios"],
+    16: ["React", "Express REST API", "PostgreSQL", "Auth (bcrypt/Sessions)", ".env"],
+    17: ["Render / Railway", "Neon / Supabase PostgreSQL", "Vercel / Netlify", "GitHub"],
+    18: ["React Router", "Express CRUD", "PostgreSQL Relations", "Search & Filter", "Auth"],
+    19: ["Responsive CSS", "Loading & Error States", "Form Validation", "Live Deploy"],
+    20: ["Public External API", "Axios", "PostgreSQL", "React Hooks", "Full-Stack Deploy"],
+    22: ["React Native", "Expo Go", "Core Components (View/Text/FlatList)"],
+    23: ["React Navigation (Stack/Tabs)", "TextInput", "KeyboardAvoidingView", "ScrollView"],
+    24: ["Shared Express API", "PostgreSQL", "Axios / fetch", "Auth Token Storage"],
+    25: ["Offline Error Handling", "EAS Build", "APK Install", "Mobile Testing"],
+    29: ["Godot Engine", "GDScript", "Scenes & Nodes", "Signals", "Collisions"],
+    30: ["Godot Export (PC/Web)", "Playable Core Loop", "Devlog #1 Video"]
+  };
+
+  // [id, region, tag, meta, title, why, canBuild, sub1, sub2, sub3]
+  var RAW_DATA = [
+    [1,1,"كورس Angela","القسم 27 • 9 دروس • 1س 17د","Git و GitHub والتحكم بالإصدارات",
+      "أساس كل مبرمج محترف؛ يحمي كودك ويتيح لك التراجع عن الأخطاء ورفع مشاريعك للعالم.",
+      "إنشاء مستودع Git لمشروعك، عمل Commit و Branch و Merge، ورفعه بشكل منظم على GitHub.",
+      "إكمال دروس القسم 27 التسعة","تطبيق أوامر init / add / commit / branch عملياً","رفع مشروع تجريبي على حسابك في GitHub"],
+
+    [2,1,"كورس Angela","القسم 28 • 8 دروس • 2س 28د","واجهات البرمجة (APIs) و Axios",
+      "كل تطبيق حديث يتواصل مع خدمات خارجية لجلب بيانات الطقس أو العملات أو الذكاء الاصطناعي.",
+      "إرسال طلبات GET/POST لـ APIs خارجية باستخدام Axios ومعالجة بيانات JSON القادمة منها.",
+      "فهم هيكل الـ Endpoints والـ Query Parameters","جلب بيانات حقيقية عبر Axios و Node.js","معالجة الأخطاء (try/catch) عند فشل الاتصال"],
+
+    [3,1,"مشروع الكورس","القسم 29 • مشروع Capstone","مشروع الكورس: استخدام Public API",
+      "أول اختبار حقيقي لربط موقعك ببيانات حية من الإنترنت وتصميم واجهة تعرضها بوضوح.",
+      "بناء موقع ويب يعرض بيانات حية من API عام (مثل أسعار العملات، وصفات طعام، أو أفلام).",
+      "اختيار Public API مجاني ومناسب","عرض البيانات في صفحات EJS بشكل مرتب","رفع المشروع على GitHub مع ملف README بسيط"],
+
+    [4,1,"كورس Angela","القسم 30 • 6 دروس • 1س 17د","بناء الـ API الخاص بك (REST API)",
+      "الانتقال من مستهلك للـ APIs إلى صانع لها — هذا هو قلب الـ Backend لأي موقع أو تطبيق موبايل.",
+      "بناء REST API متكامل يدعم GET و POST و PUT و PATCH و DELETE واختباره بـ Postman.",
+      "إكمال دروس القسم 30 الستة","بناء مسارات CRUD كاملة وإرجاع JSON منظم","اختبار جميع المسارات والتأكد من رموز الحالة (200/404)"],
+
+    [5,1,"تطبيق ذاتي","مختبر تثبيت مع AI","مختبر بدون فيديو: API مصغر خاص بك",
+      "كسر دائرة مشاهدة الدروس فوراً عبر بناء فكرة صغيرة وحدك مع استخدام AI كمرشد فقط.",
+      "تصميم وبناء API صغير (مثلاً: لإدارة اقتباساتك أو مهامك اليومية) بدون العودة للفيديو.",
+      "إغلاق الفيديو وكتابة 4 مسارات Express من الصفر","استخدام الذكاء الاصطناعي للتلميحات وشرح الأخطاء فقط","اختبار الـ API وحفظه في GitHub"],
+
+    [6,2,"كورس Angela","القسم 31 • 2 درس • 22د","مقدمة قواعد البيانات (SQL vs NoSQL)",
+      "فهم متى تختار قاعدة بيانات علائقية مثل PostgreSQL ولماذا تعتمد عليها التطبيقات الجادة.",
+      "التمييز بين قواعد البيانات العلائقية وغير العلائقية وتصميم فكرة تخزين بيانات تطبيقك.",
+      "إكمال درسي القسم 31","تدوين الفرق بين SQL و NoSQL بكلماتك","رسم جدولين مترابطين على ورقة لأول فكرة مشروع"],
+
+    [7,2,"كورس Angela","القسم 32 • 6 دروس • 36د","أساسيات لغة SQL",
+      "لغة عالمية ثابتة منذ عقود؛ تعلمها مرة واحدة يفتح لك كل أنظمة قواعد البيانات.",
+      "كتابة استعلامات CREATE و INSERT و SELECT و UPDATE و DELETE لإنشاء وتعديل البيانات.",
+      "إكمال دروس القسم 32 الستة","كتابة 5 استعلامات SQL بيدك بدون نسخ","تطبيق شروط WHERE والترتيب ORDER BY"],
+
+    [8,2,"كورس Angela","القسم 33 (1/2) • الدروس 1–9 • ~2س","PostgreSQL: الجداول والعلاقات",
+      "PostgreSQL هي القاعدة الأفضل لمشاريعك الحقيقية في 2027 (الويب والموبايل معاً).",
+      "تثبيت PostgreSQL و pgAdmin وإنشاء جداول مترابطة عبر Primary Key و Foreign Key و JOIN.",
+      "تثبيت PostgreSQL وتشغيل pgAdmin بنجاح","إنشاء جداول بعلاقات One-to-Many","تنفيذ استعلامات INNER JOIN وفهمها"],
+
+    [9,2,"كورس Angela","القسم 33 (2/2) • الدروس 10–17 • ~2س 11د","PostgreSQL: الربط مع Express",
+      "اللحظة الحاسمة: بياناتك لم تعد تضيع عند إعادة تشغيل السيرفر!",
+      "ربط سيرفر Node/Express بقاعدة PostgreSQL وحفظ وقراءة وتعديل البيانات بشكل دائم.",
+      "إكمال باقي دروس القسم 33","استخدام مكتبة pg والـ Parameterized Queries ($1, $2)","التأكد من بقاء البيانات بعد إعادة تشغيل السيرفر"],
+
+    [10,2,"مشروع الكورس","القسم 34 • مشروع Capstone","مشروع الكورس: Book Notes",
+      "مشروع متكامل يجمع كل ما تعلمته: Express + PostgreSQL + API خارجي لأغلفة الكتب.",
+      "بناء تطبيق ويب كامل لإدارة قائمة كتبك وملاحظاتك وتقييماتك مع حفظ دائم في PostgreSQL.",
+      "تصميم جدول الكتب والملاحظات في PostgreSQL","ربط API أغلفة الكتب مع CRUD كامل","إضافة فرز حسب التقييم أو التاريخ ورفعه على GitHub"],
+
+    [11,2,"كورس Angela","القسم 35 • 11 درس • 2س 56د","المصادقة والأمان (Auth & Security)",
+      "لا يوجد تطبيق حقيقي بدون حسابات مستخدمين وحماية لكلمات المرور والجلسات.",
+      "بناء نظام تسجيل حساب وتسجيل دخول آمن باستخدام تشفير bcrypt و Sessions و OAuth و .env.",
+      "إكمال دروس القسم 35 الـ 11","تشفير كلمات المرور بـ bcrypt وحماية المفاتيح بـ .env","تطبيق جلسات تسجيل الدخول وحماية المسارات الخاصة"],
+
+    [12,3,"كورس Angela","القسم 36 (1/3) • الدروس 1–15 • ~2س 50د","React.js: الأساسيات و JSX والمكونات",
+      "React هي البوابة لبناء واجهات ويب عصرية، وهي نفس الأساس الذي ستنتقل به لـ React Native.",
+      "تقسيم أي واجهة موقع إلى Components قابلة لإعادة الاستخدام وكتابة JSX نظيف.",
+      "إكمال أول 15 درس من القسم 36","بناء 3 مكونات React منفصلة وتجميعها في App","فهم الفرق بين HTML العادي و JSX"],
+
+    [13,3,"كورس Angela","القسم 36 (2/3) • الدروس 16–30 • ~2س 50د","React.js: Props و State و Hooks",
+      "إدارة الحالة (State) هي ما يجعل تطبيقك تفاعلياً وحياً مع كل ضغطة زر.",
+      "بناء نماذج إدخال تفاعلية، قوائم ديناميكية، وإدارة البيانات عبر useState و Props و map/filter.",
+      "إكمال الدروس 16 إلى 30 من القسم 36","بناء مكون قائمة مهام تفاعلي بـ useState","شرح تدفق البيانات بين الأب والابن بكلماتك"],
+
+    [14,3,"كورس Angela","القسم 36 (3/3) • الدروس 31–45 • ~2س 50د","مشروع Keeper وإنهاء كورس Angela Yu 100%",
+      "إغلاق الكورس بالكامل يعطيك دفعة ثقة هائلة وينهى مرحلة الاعتماد على الشروحات.",
+      "بناء تطبيق ملاحظات كامل بـ React (إضافة، عرض، حذف) وإنهاء كورس Angela Yu بنسبة 100%.",
+      "إكمال آخر 15 درس وبناء تطبيق Keeper","أرشفة مجلد الكورس والاحتفال بالإنجاز","الالتزام بعدم بدء أي كورس مبتدئين جديد"],
+
+    [15,3,"جسر Full-Stack","تطبيق ذاتي مع AI","ربط React بالـ Backend و PostgreSQL",
+      "كورس Angela يعلم React و Express بشكل منفصل؛ هنا تجمعهما معاً في تطبيق Full-Stack حقيقي.",
+      "ربط واجهة React بسيرفر Express وقاعدة PostgreSQL لتبادل البيانات عبر fetch/Axios و CORS.",
+      "تشغيل React كواجهة و Express كـ API مع تفعيل CORS","قراءة وحفظ البيانات من React مباشرة في PostgreSQL","رفع المشروع التجريبي أونلاين واختباره"],
+
+    [16,4,"مشروعك الحر #1","أنت تختار الفكرة + AI","مشروعك #1: التخطيط وبناء الأساس",
+      "أول مشروع حقيقي من اختيارك وتنفيذك الكامل؛ اختر أي تطبيق تحبه أو تحتاجه وطبق عليه التقنيات المطلوبة.",
+      "بناء تطبيق Full-Stack كامل من اختيارك مع قاعدة PostgreSQL وحسابات مستخدمين.",
+      "اختيار فكرتك وكتابة خطة MVP وجداول PostgreSQL","بناء مسارات REST API ونظام تسجيل الدخول","بناء واجهة React للإضافة والعرض والتعديل والحذف"],
+
+    [17,4,"مشروعك الحر #1","النشر الحقيقي","نشر مشروعك #1 أونلاين (Deploy)",
+      "المشروع المنشور على رابط حي يساوي 10 مشاريع حبيسة على localhost.",
+      "نشر قاعدة PostgreSQL والـ Backend والواجهة على الإنترنت ليفتحها أي شخص من هاتفه.",
+      "رفع الـ Backend وقاعدة البيانات (Render / Neon / Supabase)","رفع واجهة React (Vercel / Netlify)","اختبار كل ميزة على الرابط الحي وإصلاح الأخطاء"],
+
+    [18,4,"مشروعك الحر #2","أنت تختار الفكرة + AI","مشروعك #2: تطبيق ببيانات مترابطة",
+      "مشروع ثاني من اختيارك الحر يرسّخ قدرتك على بناء جداول مترابطة والبحث والفلترة.",
+      "بناء تطبيق ويب من اختيارك يحتوي على أكثر من جدول مترابط (JOIN) مع بحث وفلترة سريعة.",
+      "اختيار فكرة التطبيق وتصميم جدولين مترابطين في PostgreSQL","تطوير واجهة React مع بحث وفلترة وتنقل","إضافة المصادقة وحماية بيانات كل مستخدم"],
+
+    [19,4,"مشروعك الحر #2","تحسين UX والنشر","تلميع ونشر مشروعك #2",
+      "الاهتمام بتفاصيل التحميل والأخطاء وتجاوب الجوال هو ما يفرق المطور المحترف عن المبتدئ.",
+      "إطلاق نسخة نظيفة متجاوبة مع الجوال تحتوي على رسائل خطأ واضحة وحالات تحميل سلسة.",
+      "إضافة Loading States ورسائل خطأ واضحة","اختبار التجاوب على شاشة الجوال","النشر المباشر وتحديث مستودع GitHub"],
+
+    [20,4,"مشروعك الحر #3","أنت تختار الفكرة + AI","مشروعك #3: دمج Public API مع PostgreSQL",
+      "تطبيق من اختيارك يجمع بين بياناتك الخاصة المحفوظة وبيانات خارجية حية من الإنترنت.",
+      "بناء تطبيق متكامل يدمج قاعدة PostgreSQL مع API خارجي (طقس، كتب، أفلام، عملات، أو AI).",
+      "اختيار الفكرة والـ Public API المناسب ودمجه مع PostgreSQL","بناء واجهة React تفاعلية تعرض البيانات المدمجة","نشر المشروع وتجربته لعدة أيام فعلية"],
+
+    [21,4,"البورتفوليو","عرض أعمالك","تنظيف GitHub وملف الأعمال",
+      "واجهة احترافية تعكس ما تستطيع بناءه فعلياً لأي عميل أو فريق عمل.",
+      "تقديم 3 مشاريع حية ومنظمة على GitHub مع شرح واضح ولقطات شاشة وروابط مباشرة.",
+      "كتابة ملف README احترافي لكل مشروع مع صور","إضافة الروابط الحية لكل مشروع","تثبيت أفضل 3 مشاريع في أعلى حسابك"],
+
+    [22,5,"موبايل","React Native & Expo","تشغيل Expo على هاتفك الحقيقي",
+      "رؤية كودك يعمل كتطبيق أصلي على هاتفك لحظة ملهمة جداً، وخبرتك في React ستختصر عليك الطريق.",
+      "إنشاء مشروع Expo وتشغيله على هاتفك الأندرويد/آيفون وتعديل الشاشة مع Live Reload.",
+      "إنشاء مشروع Expo جديد","تشغيله على هاتفك عبر Expo Go","تعديل واجهة البداية ومشاهدة التحديث الفوري"],
+
+    [23,5,"موبايل","شاشات وتنقل","شاشات الموبايل والتنقل (Navigation)",
+      "تطبيقات الهاتف لها عادات لمس وتنقل وتمرير مختلفة عن المتصفح.",
+      "بناء تطبيق موبايل متعدد الشاشات (Tabs و Stack) مع نماذج إدخال تراعي لوحة المفاتيح.",
+      "إعداد React Navigation (Stack / Tabs)","بناء شاشة قائمة وشاشة إضافة نموذج","ضبط ScrollView و KeyboardAvoidingView"],
+
+    [24,5,"موبايل + API","مزامنة حقيقية","ربط تطبيق الموبايل بنفس الـ API و PostgreSQL",
+      "سيرفر واحد وقاعدة بيانات واحدة تخدمان موقعك وتطبيق هاتفك في نفس الوقت!",
+      "جلب وتحديث نفس البيانات من سيرفر Express/PostgreSQL على الويب وعلى هاتفك بتزامن فوري.",
+      "ربط التطبيق بالـ API المنشور لديك","اختبار التعديل من الويب ورؤيته في الهاتف والعكس","التأكد من عمل توكن المصادقة بسلاسة"],
+
+    [25,5,"موبايل","تثبيت مستقل","حالات الأوفلاين وبناء نسخة تثبيت (APK)",
+      "تحويل الكود من بيئة التطوير إلى تطبيق حقيقي مثبت على هاتفك يعمل بدون Expo Go.",
+      "التعامل مع انقطاع الإنترنت وإخراج ملف APK تجريبي عبر EAS Build وتثبيته على هاتفك.",
+      "إضافة زر إعادة المحاولة عند ضعف الشبكة","إعداد EAS Build الأساسي","تثبيت نسخة مستقلة على هاتفك واختبارها"],
+
+    [26,5,"المنطقة الآمنة","استقلالية ومحتوى","المنطقة الآمنة + أول فيديو استعراض",
+      "وصلت لمرحلة تستطيع فيها التخطيط والبناء وحل المشاكل ونشر منتجات حقيقية وحدك.",
+      "تخطيط وبناء ميزة جديدة بالكامل بمفردك وتوثيق رحلتك في فيديو قصير ليوتيوب.",
+      "بناء ميزة كاملة بدون دورات (AI كمرشد فقط)","تسجيل لقطات الشاشة والتعليق الصوتي","نشر فيديو الاستعراض وتحديث روابطك"],
+
+    [27,6,"Godot","بداية صناعة الألعاب","تثبيت Godot وفهم المشاهد والعقد",
+      "فتح الباب لعالم الإبداع وصناعة الألعاب بخلفية برمجية قوية ومتينة.",
+      "تثبيت محرك Godot الخفيف وبناء مشهد بسيط يفهم العلاقة بين Nodes و Scenes.",
+      "تثبيت Godot وتجربة الواجهة","فهم شجرة العقد (Scene Tree) والإشارات (Signals)","تشغيل مشهد حركة تجريبي بنجاح"],
+
+    [28,6,"Godot","GDScript","أول ميكانيكية لعب بـ GDScript",
+      "منطق البرمجة الذي أتقنته في JavaScript سينتقل بسلاسة إلى GDScript.",
+      "برمجة حركة لاعب وتفاعل مع البيئة وجمع نقاط باستخدام GDScript.",
+      "مقارنة أساسيات JS بـ GDScript","كتابة سكربت تحكم لاعب وتصادم بسيط","تسجيل لقطات طريفة للأخطاء لأجل الـ Devlog"],
+
+    [29,6,"Godot","نموذج أولي","بناء نموذج لعبة صغيرة قابلة للعب",
+      "لعبة صغيرة مكتملة (بداية، لعب، فوز/خسارة) أفضل بمراحل من مشروع ضخم لا يكتمل.",
+      "إنشاء Prototype مصغر قابل للعب مع شاشة بداية وصوتيات بسيطة وعداد نقاط.",
+      "إكمال حلقة اللعب الأساسية (Core Loop)","إضافة شاشة البداية وإعادة اللعب","تجربة اللعبة وإصلاح أهم الأخطاء"],
+
+    [30,6,"قمة الإنجاز","الهدف النهائي 2027","الهدف النهائي: تصدير اللعبة ونشر Devlog #1",
+      "وصلت إلى القمة — مبرمج مستقل يبني الويب والموبايل والألعاب ويشارك رحلته بحرية!",
+      "تصدير لعبتك الأولى لتعمل على الكمبيوتر أو الويب ونشر Devlog #1 على يوتيوب.",
+      "تصدير النسخة القابلة للتشغيل واختبارها","مونتاج ونشر Devlog #1","الاحتفال بإنجاز رحلة 2027 بالكامل!"]
+  ];
+
+  var DATA = RAW_DATA.map(function(r) {
+    return {
+      id: r[0], region: r[1], tag: r[2], meta: r[3], title: r[4],
+      why: r[5], canBuild: r[6], subs: [r[7], r[8], r[9]],
+      timeframe: TIMEFRAMES[r[0]] || "2027",
+      techReq: PROJECT_TECHS[r[0]] || null
+    };
+  });
+
+  // Dynamic, tailored "What / How / How to use AI" guide generator for every checkpoint
+  function getCheckpointGuide(cp) {
+    var chosen = (state.chosenProjects && state.chosenProjects[cp.id]) ? state.chosenProjects[cp.id].trim() : "";
+    var projLabel = chosen ? ("تطبيقك المختار («" + chosen + "»)") : "تطبيقك الذي تختار فكرته بنفسك";
+
+    var what = "إتمام محطة «" + cp.title + "» خلال (" + cp.timeframe + ") عبر تحقيق المعايير الثلاثة: " + cp.subs.join("، ثم ") + ".";
+    var how = "";
+    var aiHelp = "";
+    var aiPrompt = "";
+
+    if (cp.region === 1) {
+      how = "1) شاهد دروس القسم بتركيز وطبّق كل أمر فوراً بيدك.\n2) أوقف الفيديو وجرّب تعديل الكود أو الـ Endpoint بنفسك.\n3) اختبر النتيجة في الطرفية (Terminal) أو Postman وارفعها على GitHub.";
+      aiHelp = "استخدم الذكاء الاصطناعي كـ «معلم يشرح الأخطاء»: الصق له رسالة الخطأ أو اشرح له ما فهمته من Git/API واطلب منه أن يختبر فهمك بسؤالين.";
+      aiPrompt = "أنا أدرس حالياً «" + cp.title + "» من كورس Angela Yu. لا تعطني الكود جاهزاً؛ اشرح لي الفكرة الأساسية ببساطة، ثم أعطني تمريناً صغيراً أكتبه بيدي وصحّح لي خطوتي خطوة بخطوة.";
+    } else if (cp.region === 2) {
+      how = "1) ارسم الجداول والعلاقات على ورقة قبل كتابة أي سطر SQL.\n2) اختبر استعلاماتك أولاً داخل pgAdmin ثم انقلها إلى Express.\n3) استخدم متغيرات البيئة (.env) وتشفير bcrypt لحماية بياناتك.";
+      aiHelp = "اطلب من AI مراجعة تصميم جداول PostgreSQL الخاصة بك واقتراح تحسينات على العلاقات (Foreign Keys) أو شرح سبب أي خطأ في استعلام SQL.";
+      aiPrompt = "أعمل على محطة «" + cp.title + "» باستخدام SQL و PostgreSQL و Express. سأشاركك تصميم جدولي واستعلامي، وأريدك أن تكتشف الأخطاء وتشرح لي كيف أصلحها بدون أن تكتب الحل الكامل عني.";
+    } else if (cp.region === 3) {
+      how = "1) قسّم الواجهة إلى مكونات صغيرة (Components) قبل البرمجة.\n2) حدد أين يعيش الـ State وكيف ينتقل عبر Props.\n3) عند الربط مع Express (محطة 15)، شغّل السيرفر والواجهة معاً وتأكد من تفعيل CORS.";
+      aiHelp = "اطلب من AI أن يشرح لك تدفق البيانات في React عندما يعلق معك State، أو يساعدك في قراءة أخطاء الكونسول في المتصفح.";
+      aiPrompt = "أتعلم «" + cp.title + "» في React.js. سأشرح لك كيف أفكر في تقسيم الـ Components وإدارة الـ State، صحّح لي المنطق وأعطني تلميحاً صغيراً فقط للخطوة القادمة.";
+    } else if (cp.region === 4) {
+      how = "1) أنت صاحب القرار في فكرة التطبيق! اكتب اسم " + projLabel + " في الخانة بالأسفل.\n2) قسّم العمل لـ 3 أجزاء: قاعدة PostgreSQL ← مسارات Express ← شاشات React.\n3) التزم بالتقنيات المطلوبة وركز على نسخة أولية تعمل (MVP) ثم انشرها أونلاين.";
+      aiHelp = "اطلب من AI أن يعمل معك كـ «مهندس معماري (Tech Lead)»: أعطه فكرتك التي اخترتها والتقنيات المطلوبة، واطلب منه تقسيمها لمهام صغيرة يومية دون كتابة الكود كاملاً.";
+      var techsStr = cp.techReq ? cp.techReq.join(", ") : "React, Express, PostgreSQL";
+      aiPrompt = "اخترت أن أبني بنفسي مشروع: «" + (chosen || "اكتب فكرتك هنا") + "» باستخدام التقنيات التالية فقط: (" + techsStr + "). لا تعطني الكود كاملاً؛ ساعدني في تصميم الجداول وخارطة المسارات (API Routes) وقسّم لي العمل إلى خطوات صغيرة أبرمجها بيدي.";
+    } else if (cp.region === 5) {
+      how = "1) ابدأ بشاشة واحدة تعمل على هاتفك عبر Expo Go.\n2) اربطها بنفس سيرفر Express و PostgreSQL الذي نشرته سابقاً.\n3) جرّب التطبيق يومياً على هاتفك واكتشف الأخطاء الواقعية ثم ابنِ نسخة APK.";
+      aiHelp = "استعن بـ AI لمقارنة ما تعرفه في React Web بما يقابله في React Native (مثل div ← View و onClick ← onPress) وحل مشاكل الاتصال بالشبكة.";
+      aiPrompt = "أنتقل من React للويب إلى React Native (Expo) في محطة «" + cp.title + "» وأريد ربطه بـ Express/PostgreSQL. اشرح لي الخطوة التالية والفروق الأساسية عن الويب بتلميحات قصيرة بدون كود جاهز.";
+    } else {
+      how = "1) حافظ على نطاق اللعبة صغيراً جداً (ميكانيكية واحدة ممتعة).\n2) اربط ما تعلمته في JavaScript بلغة GDScript.\n3) صوّر لقطات قصيرة للأخطاء المضحكة والتقدم اليومي لأجل Devlog #1.";
+      aiHelp = "استخدم AI لترجمة منطق JavaScript الذي تعرفه إلى GDScript وشرح نظام العقد (Nodes) والإشارات (Signals) في Godot.";
+      aiPrompt = "أنا مبرمج JavaScript/React وأبدأ في Godot في محطة «" + cp.title + "». اشرح لي المفهوم المطلوب بمقارنته مع JavaScript وأعطني خطوات عملية صغيرة لبناء «" + (chosen || "نموذج لعبتي الأولى") + "».";
+    }
+
+    return { what: what, how: how, aiHelp: aiHelp, aiPrompt: aiPrompt };
+  }
+
+  // Open-Ended Project Blueprints (Freedom to Choose App Idea + Required Tech Stack)
+  var TECH_BLUEPRINTS = [
+    {
+      key: "bp-1",
+      title: "المستوى 1: مشروع API مصغر (باختيارك الحر)",
+      level: "الأسبوع 3 • بعد القسم 30",
+      desc: "اختر أي فكرة تحبها (مثلاً: مكتبة اقتباسات، قائمة أفلام، سجل تمارين، أو قاموس كلمات) وابنِ لها API خاص بك.",
+      tags: ["Node.js", "Express", "REST CRUD", "JSON", "Postman", "GitHub"],
+      promptPrefix: "أريد بناء مشروع REST API مصغر لفكرة اخترتها بنفسي وهي: «{APP}» باستخدام Node.js و Express فقط. لا تعطني الكود كاملاً؛ ساعدني في تصميم الـ Endpoints وأرشدني خطوة بخطوة."
+    },
+    {
+      key: "bp-2",
+      title: "المستوى 2: مشروع Full-Stack متكامل #1 (باختيارك الحر)",
+      level: "الأسبوع 12–14 • مارس–أبريل 2027",
+      desc: "تطبيقك الحقيقي الأول! اختر أي مشكلة يومية تهمك (مصاريف، مهام، ملاحظات دراسة، متجر صغير...) والتزم بتطبيق التقنيات التالية:",
+      tags: ["React", "Express", "PostgreSQL", "Auth (bcrypt)", "Sessions/.env", "Deploy"],
+      promptPrefix: "قررت بناء تطبيق Full-Stack من اختياري وهو: «{APP}» باستخدام React و Express و PostgreSQL مع نظام مصادقة آمن. اعمل معي كمعلم: ساعدني أولاً في تصميم جداول PostgreSQL وخطوات الـ MVP بدون كتابة الكود الكامل."
+    },
+    {
+      key: "bp-3",
+      title: "المستوى 3: مشروع ببيانات مترابطة + بحث (باختيارك الحر)",
+      level: "الأسبوع 15–17 • أبريل 2027",
+      desc: "اختر فكرة تحتاج جدولين مترابطين أو أكثر (مثلاً: أقسام ومنتجات، أو مشاريع ومهام، أو أفكار يوتيوب ووسوم) مع فلترة وبحث.",
+      tags: ["React Router", "SQL JOIN", "PostgreSQL", "Search & Filter", "Responsive UI"],
+      promptPrefix: "أريد بناء مشروع من اختياري وهو: «{APP}» يعتمد على جداول مترابطة في PostgreSQL (JOIN) وواجهة React فيها بحث وفلترة. ارشدني لتصميم العلاقات والاستعلامات خطوة بخطوة بدون حل جاهز."
+    },
+    {
+      key: "bp-4",
+      title: "المستوى 4: مشروع يدمج Public API مع PostgreSQL",
+      level: "الأسبوع 18–19 • مايو 2027",
+      desc: "اختر أي فكرة تدمج بيانات حية من الإنترنت (طقس، كتب، ألعاب، عملات، ذكاء اصطناعي) مع بياناتك المحفوظة في قاعدتك.",
+      tags: ["External Public API", "Axios", "PostgreSQL", "React Hooks", "Live Deploy"],
+      promptPrefix: "أخطط لبناء تطبيق من اختياري وهو: «{APP}» يدمج Public API خارجي مع قاعدة PostgreSQL وواجهة React. اقترح عليّ 3 APIs مجانية مناسبة لفكرتي واشرح لي هندسة الربط فقط بدون كتابة الكود."
+    },
+    {
+      key: "bp-5",
+      title: "المستوى 5: تطبيق موبايل متصل بنفس الـ Backend",
+      level: "الأسبوع 21–26 • يونيو–يوليو 2027",
+      desc: "حوّل أحد تطبيقاتك المختارة (أو فكرة جديدة) إلى تطبيق هاتف حقيقي متصل بنفس سيرفر Express و PostgreSQL.",
+      tags: ["React Native", "Expo", "React Navigation", "Shared API", "EAS APK Build"],
+      promptPrefix: "أريد بناء تطبيق موبايل بـ React Native (Expo) لفكرتي: «{APP}» وربطه بسيرفر Express و PostgreSQL المنشور لدي. اشرح لي هيكل الشاشات وخطوات الربط بالتدريج."
+    }
+  ];
+
+  var READINESS_MILESTONES = [
+    {
+      stage: "يناير 2027 (الأقسام 27–30 • 3 أسابيع)",
+      items: "تنظيم كودك بـ Git/GitHub • بناء موقع يجلب بيانات حية من أي Public API • إنشاء REST API خاص بك بـ Express واختباره."
+    },
+    {
+      stage: "فبراير 2027 (الأقسام 31–35 • 4 أسابيع)",
+      items: "تصميم جداول PostgreSQL بعلاقات حقيقية • حفظ بيانات المستخدمين بشكل دائم • بناء نظام تسجيل دخول آمن بتشفير كلمات المرور."
+    },
+    {
+      stage: "مارس 2027 (القسم 36 + جسر Full-Stack • 4 أسابيع)",
+      items: "بناء واجهات تفاعلية حديثة بـ React • إنهاء كورس Angela Yu 100% • ربط React بسيرفر Express و PostgreSQL."
+    },
+    {
+      stage: "أبريل – مايو 2027 (مشاريعك الحرة • 9 أسابيع)",
+      items: "اختيار وبناء 3 مشاريع Full-Stack من أفكارك الخاصة مع AI كمرشد ونشرها أونلاين وبناء بورتفوليو GitHub قوي."
+    },
+    {
+      stage: "يونيو – أغسطس 2027 (الموبايل ثم قمة Godot • 13 أسبوع)",
+      items: "بناء تطبيق هاتف بـ Expo متصل بنفس قاعدة البيانات • الوصول للمنطقة الآمنة • الدخول لعالم Godot ونشر أول لعبة و Devlog #1."
+    }
+  ];
+
+  // Programming-themed Region Emblems
+  function momentSvg(kind) {
+    if (kind === "git") {
+      return '<svg width="26" height="22" viewBox="0 0 48 36" fill="none" stroke="#2f1d10" stroke-width="2.4"><circle cx="14" cy="9" r="4" fill="#d4a024"/><circle cx="14" cy="27" r="4" fill="#2e646e"/><circle cx="34" cy="18" r="4" fill="#9c3a28"/><path d="M14 13 V23 M18 10 C26 10 26 18 30 18" stroke-linecap="round"/></svg>';
+    }
+    if (kind === "db") {
+      return '<svg width="26" height="22" viewBox="0 0 48 36" fill="none" stroke="#2f1d10" stroke-width="2.3"><ellipse cx="24" cy="9" rx="13" ry="5" fill="#d4a024"/><path d="M11 9 V27 C11 30 37 30 37 27 V9" fill="#e6d2a5"/><path d="M11 18 C11 21 37 21 37 18"/></svg>';
+    }
+    if (kind === "react") {
+      return '<svg width="26" height="22" viewBox="0 0 48 36" fill="none" stroke="#2e646e" stroke-width="2"><circle cx="24" cy="18" r="3.2" fill="#2e646e"/><ellipse cx="24" cy="18" rx="15" ry="6"/><ellipse cx="24" cy="18" rx="15" ry="6" transform="rotate(60 24 18)"/><ellipse cx="24" cy="18" rx="15" ry="6" transform="rotate(120 24 18)"/></svg>';
+    }
+    if (kind === "build") {
+      return '<svg width="26" height="22" viewBox="0 0 48 36" fill="none" stroke="#2f1d10" stroke-width="2.3"><rect x="6" y="6" width="36" height="24" rx="4" fill="#27160b"/><path d="M14 15 L19 18 L14 21 M23 21 H32" stroke="#f4ca52" stroke-linecap="round"/></svg>';
+    }
+    if (kind === "mobile") {
+      return '<svg width="26" height="22" viewBox="0 0 48 36" fill="none" stroke="#2f1d10" stroke-width="2.3"><rect x="16" y="4" width="16" height="28" rx="3.5" fill="#f7ebd0"/><rect x="19" y="8" width="10" height="16" rx="1.5" fill="#2e646e" opacity="0.35"/><circle cx="24" cy="28" r="1.5" fill="#2f1d10"/></svg>';
+    }
+    return '<svg width="26" height="22" viewBox="0 0 48 36" fill="none" stroke="#2f1d10" stroke-width="2.2"><rect x="8" y="11" width="32" height="16" rx="8" fill="#d4a024"/><path d="M16 19 H22 M19 16 V22" stroke="#2f1d10" stroke-linecap="round"/><circle cx="31" cy="17" r="1.8" fill="#9c3a28"/><circle cx="35" cy="20" r="1.8" fill="#2e646e"/></svg>';
+  }
+
+  function todayStamp() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  function defaultState() {
+    return {
+      completed: [],
+      subs: {},
+      notes: {},
+      chosenProjects: {},
+      lowEnergy: false,
+      ytIdx: 0,
+      lastActive: "",
+      codedDate: "",
+      codedToday: false,
+      codedDuration: "30د",
+      dailyTasks: [
+        { id: "dt-1", text: "إنهاء درسين من القسم 27 (Git & GitHub)", done: false },
+        { id: "dt-2", text: "كتابة وتطبيق كود صغير بيدي بدون نسخ", done: false }
+      ]
+    };
+  }
+
+  function safeLoad() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed || {});
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function safeSave(touchDate) {
+    if (touchDate) {
+      var d = new Date();
+      state.lastActive = d.toLocaleDateString("ar-EG", { month: "short", day: "numeric" });
+    }
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {
+      // Storage unavailable
+    }
+  }
+
+  var state = safeLoad();
+  var modalId = null;
+  var editingTaskId = null;
+  var resetStep = 0; // 0 = idle, 1 = confirm 1 done, 2 = confirm 2 done (next click resets!)
+  var toastTimer = null;
+  var activeProjTab = "proj";
+
+  function isCodedToday() {
+    return !!state.codedToday && state.codedDate === todayStamp();
+  }
+
+  function getSubArr(id) {
+    if (!Array.isArray(state.subs[id])) {
+      state.subs[id] = [false, false, false];
+    }
+    return state.subs[id];
+  }
+
+  function getActiveId() {
+    for (var i = 1; i <= 30; i++) {
+      if (state.completed.indexOf(i) === -1) return i;
+    }
+    return 30;
+  }
+
+  function initApp() {
+    var mapCanvas = document.getElementById("mapCanvas");
+    var mapSvg = document.getElementById("mapSvg");
+    var progText = document.getElementById("progText");
+    var progPct = document.getElementById("progPct");
+    var progFill = document.getElementById("progFill");
+    var hudRegion = document.getElementById("hudRegion");
+    var hudLastActive = document.getElementById("hudLastActive");
+    var jumpBtn = document.getElementById("jumpBtn");
+    var projectsBtn = document.getElementById("projectsBtn");
+    var goalsBtn = document.getElementById("goalsBtn");
+    var settingsBtn = document.getElementById("settingsBtn");
+    var goalsDrawer = document.getElementById("goalsDrawer");
+    var stripDot = document.getElementById("stripDot");
+    var stripText = document.getElementById("stripText");
+    var stripOpenBtn = document.getElementById("stripOpenBtn");
+    var lowEnergyBtn = document.getElementById("lowEnergyBtn");
+    var lowEnergyBanner = document.getElementById("lowEnergyBanner");
+    var ytBtn = document.getElementById("ytBtn");
+    var copyRuleBtn = document.getElementById("copyRuleBtn");
+    var exportBtn = document.getElementById("exportBtn");
+    var importBtn = document.getElementById("importBtn");
+    var importFile = document.getElementById("importFile");
+    var codedTodayBtn = document.getElementById("codedTodayBtn");
+    var dwForm = document.getElementById("dwForm");
+    var dwInput = document.getElementById("dwInput");
+    var dwSubmitBtn = document.getElementById("dwSubmitBtn");
+    var dwList = document.getElementById("dwList");
+    var dwCount = document.getElementById("dwCount");
+
+    // Checkpoint sheet elements
+    var sheetBackdrop = document.getElementById("sheetBackdrop");
+    var sheetRegion = document.getElementById("sheetRegion");
+    var sheetTime = document.getElementById("sheetTime");
+    var sheetTitle = document.getElementById("sheetTitle");
+    var sheetMomentArt = document.getElementById("sheetMomentArt");
+    var sheetMomentCaption = document.getElementById("sheetMomentCaption");
+    var sheetWhy = document.getElementById("sheetWhy");
+    var sheetBuildText = document.getElementById("sheetBuildText");
+    var guideToggleBtn = document.getElementById("guideToggleBtn");
+    var guideArrow = document.getElementById("guideArrow");
+    var guidePanel = document.getElementById("guidePanel");
+    var guideWhat = document.getElementById("guideWhat");
+    var guideHow = document.getElementById("guideHow");
+    var guideAi = document.getElementById("guideAi");
+    var guideCopyPromptBtn = document.getElementById("guideCopyPromptBtn");
+    var customProjBox = document.getElementById("customProjBox");
+    var customProjTechs = document.getElementById("customProjTechs");
+    var customProjInput = document.getElementById("customProjInput");
+    var sheetSubtasks = document.getElementById("sheetSubtasks");
+    var sheetNote = document.getElementById("sheetNote");
+    var sheetCompleteBtn = document.getElementById("sheetCompleteBtn");
+    var sheetCloseBtn = document.getElementById("sheetCloseBtn");
+    var prevBtn = document.getElementById("prevBtn");
+    var nextBtn = document.getElementById("nextBtn");
+
+    // Settings modal & 3-step reset elements
+    var settingsBackdrop = document.getElementById("settingsBackdrop");
+    var settingsCloseBtn = document.getElementById("settingsCloseBtn");
+    var resetBtn = document.getElementById("resetBtn");
+    var cancelResetBtn = document.getElementById("cancelResetBtn");
+    var resetDesc = document.getElementById("resetDesc");
+    var rStep1 = document.getElementById("rStep1");
+    var rStep2 = document.getElementById("rStep2");
+    var rStep3 = document.getElementById("rStep3");
+
+    // Projects & readiness modal elements
+    var projectsBackdrop = document.getElementById("projectsBackdrop");
+    var projectsCloseBtn = document.getElementById("projectsCloseBtn");
+    var tabProjBtn = document.getElementById("tabProjBtn");
+    var tabReadyBtn = document.getElementById("tabReadyBtn");
+    var projectsContent = document.getElementById("projectsContent");
+
+    var toastEl = document.getElementById("toast");
+
+    var coords = {};
+    var banners = [];
+    var totalH = 0;
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        toastEl.classList.remove("show");
+      }, 2400);
+    }
+
+    function copyText(text, successMsg) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        toast(successMsg || "تم النسخ!");
+      } catch (err) {
+        toast("تعذر النسخ تلقائياً");
+      }
+      ta.remove();
+    }
+
+    function computeLayout() {
+      var pattern = [28, 72, 32, 68, 28, 72];
+      var rawN = {};
+      var rawB = [];
+      var cur = 100;
+
+      for (var r = 0; r < REGIONS.length; r++) {
+        var reg = REGIONS[r];
+        rawB.push({ reg: reg, yb: cur });
+        cur += 92;
+        for (var j = 0; j < reg.ids.length; j++) {
+          var id = reg.ids[j];
+          var xPct = id === 30 ? 50 : pattern[(id - 1) % pattern.length];
+          rawN[id] = { xPct: xPct, yb: cur };
+          cur += id === 30 ? 84 : 126;
+        }
+        if (r < REGIONS.length - 1) cur += 54;
+      }
+
+      totalH = cur + 185;
+      mapCanvas.style.height = totalH + "px";
+
+      coords = {};
+      Object.keys(rawN).forEach(function(id) {
+        coords[id] = { xPct: rawN[id].xPct, y: totalH - rawN[id].yb };
+      });
+      banners = rawB.map(function(b) {
+        return { reg: b.reg, y: totalH - b.yb };
+      });
+    }
+
+    // Rich Programming-Themed Background Illustrations (Detailed Tech-Cartography)
+    function buildSvg(w) {
+      var px = function(p) { return (p / 100) * w; };
+      var s = "";
+
+      // Detailed Blueprint double frame + coordinate ruler ticks
+      s += '<rect x="10" y="12" width="' + (w - 20) + '" height="' + (totalH - 24) + '" rx="12" fill="none" stroke="#5a3a21" stroke-width="1.6" opacity="0.4"/>';
+      s += '<rect x="16" y="18" width="' + (w - 32) + '" height="' + (totalH - 36) + '" rx="9" fill="none" stroke="#2e646e" stroke-width="1" stroke-dasharray="10 6" opacity="0.35"/>';
+
+      // Side hex coordinate markers along the blueprint edge
+      for (var hy = 120; hy < totalH - 80; hy += 220) {
+        var hexLbl = "0x" + Math.floor(hy / 10).toString(16).toUpperCase();
+        s += '<line x1="10" y1="' + hy + '" x2="20" y2="' + hy + '" stroke="#5a3a21" stroke-width="1.2" opacity="0.4"/>';
+        s += '<text x="23" y="' + (hy + 3) + '" font-family="monospace" font-size="8.5" fill="#5a3a21" opacity="0.38">' + hexLbl + '</text>';
+        s += '<line x1="' + (w - 20) + '" y1="' + hy + '" x2="' + (w - 10) + '" y2="' + hy + '" stroke="#5a3a21" stroke-width="1.2" opacity="0.4"/>';
+      }
+
+      // Detailed PCB Circuit Board Traces & Copper Vias running through the map
+      s += '<g fill="none" stroke="#2e646e" stroke-width="1.4" opacity="0.26">';
+      s += '<path d="M' + (w*0.09) + ',' + (totalH*0.95) + ' V' + (totalH*0.82) + ' L' + (w*0.18) + ',' + (totalH*0.79) + ' V' + (totalH*0.65) + ' L' + (w*0.88) + ',' + (totalH*0.58) + ' V' + (totalH*0.38) + ' L' + (w*0.12) + ',' + (totalH*0.32) + ' V' + (totalH*0.15) + ' L' + (w*0.5) + ',' + (totalH*0.06) + '"/>';
+      s += '<path d="M' + (w*0.91) + ',' + (totalH*0.92) + ' V' + (totalH*0.74) + ' L' + (w*0.82) + ',' + (totalH*0.71) + ' V' + (totalH*0.48) + ' L' + (w*0.14) + ',' + (totalH*0.44) + ' V' + (totalH*0.22) + '" stroke="#b86a27" stroke-dasharray="5 5"/>';
+      s += '</g>';
+
+      // Circuit Via Pads
+      var vias = [[0.09,0.82],[0.18,0.65],[0.88,0.58],[0.88,0.38],[0.12,0.32],[0.91,0.74],[0.82,0.48],[0.14,0.22]];
+      for (var vi = 0; vi < vias.length; vi++) {
+        s += '<circle cx="' + (w*vias[vi][0]) + '" cy="' + (totalH*vias[vi][1]) + '" r="4" fill="#f2e4c4" stroke="#2e646e" stroke-width="1.6" opacity="0.5"/>';
+        s += '<circle cx="' + (w*vias[vi][0]) + '" cy="' + (totalH*vias[vi][1]) + '" r="1.5" fill="#d4a024" opacity="0.7"/>';
+      }
+
+      // Tech-Radar / Compass Watermark in center
+      var rcx = w * 0.5, rcy = totalH * 0.5;
+      s += '<g transform="translate(' + rcx + ',' + rcy + ')" opacity="0.085" fill="none" stroke="#2f1d10">';
+      s += '<circle r="118" stroke-width="1.4"/><circle r="84" stroke-dasharray="5 5"/><circle r="48" stroke-width="1"/>';
+      s += '<line x1="-130" y1="0" x2="130" y2="0"/><line x1="0" y1="-130" x2="0" y2="130"/>';
+      s += '<text x="0" y="-122" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#2f1d10">GODOT ▲</text>';
+      s += '</g>';
+
+      // Ambient faint code snippets watermark
+      var snippets = ["git commit -m", "SELECT * FROM", "res.json(200)", "useState()", "async/await", "npm run dev", "expo start", "func _ready()"];
+      for (var si = 0; si < snippets.length; si++) {
+        var sx = (si % 2 === 0 ? w * 0.19 : w * 0.81);
+        var sy = totalH * (0.09 + si * 0.115);
+        s += '<text x="' + sx + '" y="' + sy + '" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#2f1d10" opacity="0.09">' + snippets[si] + '</text>';
+      }
+
+      // 1. Detailed Code Editor / IDE Window
+      var drawIDE = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.72">' +
+          '<rect x="-34" y="-24" width="68" height="48" rx="6" fill="#24160c" stroke="#5a3a21" stroke-width="1.6"/>' +
+          '<rect x="-34" y="-24" width="68" height="10" rx="4" fill="#3d2514"/>' +
+          '<circle cx="-26" cy="-19" r="1.8" fill="#c9523c"/><circle cx="-20" cy="-19" r="1.8" fill="#f4ca52"/><circle cx="-14" cy="-19" r="1.8" fill="#7da16c"/>' +
+          '<rect x="-5" y="-21.5" width="22" height="5" rx="2" fill="#24160c" opacity="0.8"/>' +
+          '<rect x="-34" y="-14" width="10" height="38" fill="#1a1008" opacity="0.65"/>' +
+          '<line x1="-20" y1="-7" x2="-4" y2="-7" stroke="#c9523c" stroke-width="2" stroke-linecap="round"/>' +
+          '<line x1="0" y1="-7" x2="22" y2="-7" stroke="#f4ca52" stroke-width="2" stroke-linecap="round"/>' +
+          '<line x1="-15" y1="0" x2="10" y2="0" stroke="#9ac0c6" stroke-width="2" stroke-linecap="round"/>' +
+          '<line x1="-15" y1="7" x2="24" y2="7" stroke="#7da16c" stroke-width="2" stroke-linecap="round"/>' +
+          '<line x1="-20" y1="14" x2="4" y2="14" stroke="#e6d2a5" stroke-width="2" stroke-linecap="round"/>' +
+        '</g>';
+      };
+
+      // 2. Detailed API JSON Response Card
+      var drawApiCard = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.74">' +
+          '<rect x="-30" y="-20" width="60" height="40" rx="6" fill="#f7ebd0" stroke="#2e646e" stroke-width="1.6"/>' +
+          '<rect x="-24" y="-14" width="24" height="8" rx="3" fill="#4d6644"/>' +
+          '<text x="-12" y="-8.2" text-anchor="middle" font-family="monospace" font-size="5.5" font-weight="bold" fill="#fff">200 OK</text>' +
+          '<text x="15" y="-8.2" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="#2e646e">JSON</text>' +
+          '<text x="-23" y="3" font-family="monospace" font-size="6.5" fill="#2f1d10">{ "api": true,</text>' +
+          '<text x="-18" y="12" font-family="monospace" font-size="6.5" fill="#9c3a28">"data": [...] }</text>' +
+        '</g>';
+      };
+
+      // 3. Detailed PostgreSQL ERD Table + Cylinder
+      var drawSqlErd = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.72">' +
+          '<rect x="-32" y="-22" width="38" height="44" rx="4" fill="#f7ebd0" stroke="#2f1d10" stroke-width="1.5"/>' +
+          '<rect x="-32" y="-22" width="38" height="10" rx="3" fill="#2e646e"/>' +
+          '<text x="-13" y="-15" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="#fff">USERS</text>' +
+          '<line x1="-27" y1="-5" x2="1" y2="-5" stroke="#b86a27" stroke-width="1.6"/>' +
+          '<line x1="-27" y1="3" x2="-3" y2="3" stroke="#5a3a21" stroke-width="1.4"/>' +
+          '<line x1="-27" y1="11" x2="0" y2="11" stroke="#5a3a21" stroke-width="1.4"/>' +
+          '<path d="M6 -4 H15 V6 H20" fill="none" stroke="#9c3a28" stroke-width="1.6"/>' +
+          '<ellipse cx="26" cy="-6" rx="11" ry="4" fill="#d4a024" stroke="#2f1d10" stroke-width="1.4"/>' +
+          '<path d="M15 -6 V14 C15 17 37 17 37 14 V-6" fill="#d8c092" stroke="#2f1d10" stroke-width="1.4"/>' +
+          '<path d="M15 4 C15 7 37 7 37 4" fill="none" stroke="#2f1d10" stroke-width="1.2"/>' +
+        '</g>';
+      };
+
+      // 4. Detailed Git Branching Tree with Labels
+      var drawGitTree = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.74">' +
+          '<line x1="-14" y1="-26" x2="-14" y2="26" stroke="#2f1d10" stroke-width="2.6"/>' +
+          '<path d="M-14 14 C2 14 12 6 12 -4 V-16" fill="none" stroke="#2e646e" stroke-width="2.4"/>' +
+          '<path d="M12 -16 C12 -22 0 -24 -14 -24" fill="none" stroke="#9c3a28" stroke-width="2" stroke-dasharray="3 2"/>' +
+          '<circle cx="-14" cy="-24" r="4.5" fill="#d4a024" stroke="#2f1d10" stroke-width="1.5"/>' +
+          '<circle cx="-14" cy="0" r="4.2" fill="#f7ebd0" stroke="#2f1d10" stroke-width="1.5"/>' +
+          '<circle cx="-14" cy="18" r="4.5" fill="#4d6644" stroke="#2f1d10" stroke-width="1.5"/>' +
+          '<circle cx="12" cy="-14" r="4.5" fill="#9c3a28" stroke="#2f1d10" stroke-width="1.5"/>' +
+          '<rect x="18" y="-19" width="20" height="9" rx="3" fill="#27160b"/>' +
+          '<text x="28" y="-12.8" text-anchor="middle" font-family="monospace" font-size="5.5" fill="#f4ca52">feat</text>' +
+        '</g>';
+      };
+
+      // 5. React Component Tree + Atom
+      var drawReactTree = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.7">' +
+          '<g fill="none" stroke="#2e646e" stroke-width="1.6">' +
+            '<circle cx="0" cy="-12" r="3" fill="#2e646e"/>' +
+            '<ellipse cx="0" cy="-12" rx="18" ry="6.5"/>' +
+            '<ellipse cx="0" cy="-12" rx="18" ry="6.5" transform="rotate(60 0 -12)"/>' +
+            '<ellipse cx="0" cy="-12" rx="18" ry="6.5" transform="rotate(120 0 -12)"/>' +
+          '</g>' +
+          '<path d="M0 0 V8 M-16 8 H16 M-16 8 V14 M16 8 V14" stroke="#5a3a21" stroke-width="1.5"/>' +
+          '<rect x="-26" y="14" width="20" height="10" rx="3" fill="#f7ebd0" stroke="#2e646e" stroke-width="1.3"/>' +
+          '<rect x="6" y="14" width="20" height="10" rx="3" fill="#f7ebd0" stroke="#b86a27" stroke-width="1.3"/>' +
+        '</g>';
+      };
+
+      // 6. Cloud Deploy & Server Stack
+      var drawCloudServer = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.72">' +
+          '<path d="M-16,-14 C-22,-14 -24,-6 -18,-4 H18 C25,-4 25,-14 17,-15 C15,-23 3,-25 -3,-19 C-7,-22 -14,-19 -16,-14 Z" fill="#f7ebd0" stroke="#2e646e" stroke-width="1.6"/>' +
+          '<path d="M0 -6 V4 M-4 0 L0 -5 L4 0" fill="none" stroke="#9c3a28" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<rect x="-20" y="6" width="40" height="10" rx="2.5" fill="#2b1b10" stroke="#d4a024" stroke-width="1.2"/>' +
+          '<rect x="-20" y="19" width="40" height="10" rx="2.5" fill="#2b1b10" stroke="#5a3a21" stroke-width="1.2"/>' +
+          '<circle cx="-13" cy="11" r="1.7" fill="#7da16c"/><circle cx="-8" cy="11" r="1.7" fill="#f4ca52"/>' +
+          '<circle cx="-13" cy="24" r="1.7" fill="#7da16c"/>' +
+        '</g>';
+      };
+
+      // 7. Detailed Mobile Wireframe (Expo)
+      var drawPhone = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.74">' +
+          '<rect x="-16" y="-28" width="32" height="56" rx="6" fill="#2b1b10" stroke="#d4a024" stroke-width="1.6"/>' +
+          '<rect x="-12" y="-21" width="24" height="39" rx="2.5" fill="#f7ebd0"/>' +
+          '<rect x="-9" y="-17" width="18" height="7" rx="2" fill="#2e646e" opacity="0.75"/>' +
+          '<rect x="-9" y="-7" width="18" height="10" rx="2" fill="#d4a024" opacity="0.55"/>' +
+          '<rect x="-9" y="6" width="8" height="8" rx="1.5" fill="#9c3a28" opacity="0.6"/>' +
+          '<rect x="1" y="6" width="8" height="8" rx="1.5" fill="#4d6644" opacity="0.6"/>' +
+          '<circle cx="0" cy="23" r="2.2" fill="#d4a024"/>' +
+        '</g>';
+      };
+
+      // 8. Godot Game Viewport + Gamepad
+      var drawGodotScene = function(x, y, sc) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + sc + ')" opacity="0.78">' +
+          '<rect x="-28" y="-20" width="56" height="36" rx="6" fill="#27160b" stroke="#d4a024" stroke-width="1.8"/>' +
+          '<polygon points="-22,12 -8,-6 6,12" fill="#4d6644"/>' +
+          '<polygon points="-2,12 10,-2 22,12" fill="#2e646e"/>' +
+          '<circle cx="14" cy="-10" r="3.5" fill="#f4ca52"/>' +
+          '<rect x="-14" y="4" width="6" height="8" rx="1.5" fill="#c9523c"/>' +
+          '<rect x="-18" y="20" width="36" height="14" rx="7" fill="#462c1a" stroke="#f4ca52" stroke-width="1.4"/>' +
+          '<path d="M-11 27 H-5 M-8 24 V30" stroke="#f4ca52" stroke-width="1.8"/>' +
+          '<circle cx="8" cy="26" r="1.8" fill="#c9523c"/><circle cx="13" cy="28" r="1.8" fill="#7da16c"/>' +
+        '</g>';
+      };
+
+      // Place rich themed programming illustrations across all 6 regions
+      // Region 1: Git & APIs
+      s += drawGitTree(w * 0.84, coords[1].y + 8, 0.95);
+      s += drawApiCard(w * 0.16, coords[2].y + 8, 0.92);
+      s += drawIDE(w * 0.82, coords[4].y + 6, 0.9);
+      s += drawApiCard(w * 0.16, coords[5].y + 6, 0.82);
+
+      // Region 2: Databases & Security
+      s += drawSqlErd(w * 0.17, coords[7].y + 8, 0.94);
+      s += drawCloudServer(w * 0.84, coords[9].y + 8, 0.92);
+      s += drawIDE(w * 0.17, coords[11].y + 6, 0.86);
+
+      // Region 3: React.js
+      s += drawReactTree(w * 0.84, coords[12].y + 8, 1.0);
+      s += drawIDE(w * 0.17, coords[14].y + 8, 0.92);
+      s += drawApiCard(w * 0.83, coords[15].y + 6, 0.88);
+
+      // Region 4: Self-Made Free-Choice Projects
+      s += drawIDE(w * 0.83, coords[16].y + 6, 0.95);
+      s += drawCloudServer(w * 0.16, coords[17].y + 8, 0.92);
+      s += drawSqlErd(w * 0.82, coords[18].y + 6, 0.9);
+      s += drawApiCard(w * 0.17, coords[20].y + 8, 0.92);
+      s += drawGitTree(w * 0.84, coords[21].y + 6, 0.9);
+
+      // Region 5: Mobile Bridge (Data stream river + Expo Phones)
+      var ry = (coords[21].y + coords[22].y) / 2;
+      s += '<g opacity="0.68">';
+      s += '<path d="M-20,' + (ry+20) + ' C ' + (w*0.28) + ',' + (ry-18) + ' ' + (w*0.66) + ',' + (ry+34) + ' ' + (w+20) + ',' + (ry-12) + '" fill="none" stroke="#2e646e" stroke-width="26" stroke-linecap="round"/>';
+      s += '<path d="M-20,' + (ry+20) + ' C ' + (w*0.28) + ',' + (ry-18) + ' ' + (w*0.66) + ',' + (ry+34) + ' ' + (w+20) + ',' + (ry-12) + '" fill="none" stroke="#9ac0c6" stroke-width="8" stroke-dasharray="12 14" stroke-linecap="round" opacity="0.75"/>';
+      s += '</g>';
+      s += drawPhone(w * 0.85, coords[23].y + 6, 0.95);
+      s += drawCloudServer(w * 0.16, coords[24].y + 8, 0.88);
+      s += drawPhone(w * 0.84, coords[25].y + 6, 0.86);
+
+      // Region 6: Godot Summit
+      s += drawGodotScene(w * 0.17, coords[28].y + 8, 0.92);
+      s += drawGodotScene(w * 0.83, coords[29].y + 8, 0.92);
+      // Summit radiant beacon
+      s += '<circle cx="' + (w*0.5) + '" cy="' + coords[30].y + '" r="76" fill="none" stroke="#d4a024" stroke-width="1.6" stroke-dasharray="6 6" opacity="0.6"/>';
+      s += '<circle cx="' + (w*0.5) + '" cy="' + coords[30].y + '" r="54" fill="none" stroke="#f4ca52" stroke-width="1.2" opacity="0.45"/>';
+
+      // Winding trail connecting checkpoints 1 -> 30
+      for (var i = 1; i < 30; i++) {
+        var a = coords[i];
+        var b = coords[i + 1];
+        var x1 = px(a.xPct);
+        var x2 = px(b.xPct);
+        var my = (a.y + b.y) / 2;
+        var d = "M " + x1 + " " + a.y + " C " + x1 + " " + my + ", " + x2 + " " + my + ", " + x2 + " " + b.y;
+        if (state.completed.indexOf(i) !== -1) {
+          s += '<path d="' + d + '" fill="none" stroke="#2f1d10" stroke-width="9" stroke-linecap="round" opacity="0.28"/>';
+          s += '<path d="' + d + '" fill="none" stroke="#d4a024" stroke-width="4.5" stroke-linecap="round"/>';
+        } else {
+          s += '<path d="' + d + '" fill="none" stroke="#5a3a21" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" opacity="0.68"/>';
+        }
+      }
+      return s;
+    }
+
+    function renderDailyWidget() {
+      var tasks = Array.isArray(state.dailyTasks) ? state.dailyTasks : [];
+      var doneCount = 0;
+      for (var k = 0; k < tasks.length; k++) {
+        if (tasks[k].done) doneCount++;
+      }
+      dwCount.textContent = doneCount + "/" + tasks.length;
+
+      var coded = isCodedToday();
+      codedTodayBtn.textContent = coded
+        ? "برمجت اليوم؟ نعم (" + (state.codedDuration || "30د") + ")"
+        : "برمجت اليوم؟ لا";
+      codedTodayBtn.classList.toggle("on", coded);
+
+      stripDot.classList.toggle("on", coded);
+      stripText.textContent = coded
+        ? "برمجت اليوم: " + (state.codedDuration || "30د") + " • " + doneCount + "/" + tasks.length + " مهام"
+        : "برمجت اليوم؟ ليس بعد • " + doneCount + "/" + tasks.length + " مهام";
+
+      var durBtns = document.querySelectorAll(".dw-pill[data-dur]");
+      for (var b = 0; b < durBtns.length; b++) {
+        durBtns[b].classList.toggle("on", coded && durBtns[b].getAttribute("data-dur") === state.codedDuration);
+      }
+
+      dwList.innerHTML = "";
+      tasks.forEach(function(task) {
+        var row = document.createElement("div");
+        row.className = "dw-item" + (task.done ? " done" : "");
+
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!task.done;
+        cb.setAttribute("aria-label", "تحديد المهمة");
+        cb.addEventListener("change", function() {
+          task.done = cb.checked;
+          safeSave(true);
+          renderDailyWidget();
+        });
+
+        var txt = document.createElement("span");
+        txt.className = "dw-item-text";
+        txt.textContent = task.text;
+
+        var editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "dw-act";
+        editBtn.textContent = "تعديل";
+        editBtn.addEventListener("click", function() {
+          editingTaskId = task.id;
+          dwInput.value = task.text;
+          dwSubmitBtn.textContent = "حفظ";
+          dwInput.focus();
+        });
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "dw-act del";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", function() {
+          state.dailyTasks = state.dailyTasks.filter(function(t) { return t.id !== task.id; });
+          if (editingTaskId === task.id) {
+            editingTaskId = null;
+            dwInput.value = "";
+            dwSubmitBtn.textContent = "إضافة";
+          }
+          safeSave(true);
+          renderDailyWidget();
+          toast("تم حذف المهمة");
+        });
+
+        row.appendChild(cb);
+        row.appendChild(txt);
+        row.appendChild(editBtn);
+        row.appendChild(delBtn);
+        dwList.appendChild(row);
+      });
+    }
+
+    function syncDrawer() {
+      lowEnergyBtn.classList.toggle("active", !!state.lowEnergy);
+      lowEnergyBanner.classList.toggle("show", !!state.lowEnergy);
+      ytBtn.textContent = "يوتيوب: " + YT_STATES[state.ytIdx || 0];
+      renderDailyWidget();
+    }
+
+    function renderMap() {
+      var w = mapCanvas.clientWidth || Math.min(window.innerWidth || 390, 540);
+      mapSvg.setAttribute("viewBox", "0 0 " + w + " " + totalH);
+      mapSvg.innerHTML = buildSvg(w);
+
+      var oldEls = mapCanvas.querySelectorAll(".region-banner, .node-wrap");
+      for (var oi = 0; oi < oldEls.length; oi++) {
+        oldEls[oi].remove();
+      }
+
+      banners.forEach(function(item) {
+        var reg = item.reg;
+        var doneCount = reg.ids.filter(function(id) {
+          return state.completed.indexOf(id) !== -1;
+        }).length;
+        var el = document.createElement("div");
+        el.className = "region-banner" + (reg.summit ? " summit-banner" : "");
+        el.style.top = item.y + "px";
+        el.innerHTML =
+          '<div class="region-left">' +
+            '<div class="region-emblem">' + momentSvg(reg.kind) + '</div>' +
+            '<div>' +
+              '<div class="region-title">' + reg.name + '</div>' +
+              '<div class="region-dates">' + reg.sub + ' &bull; ' + reg.dates + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="region-pill">' + doneCount + '/' + reg.ids.length + '</div>';
+        mapCanvas.appendChild(el);
+      });
+
+      var activeId = getActiveId();
+      var allDone = state.completed.length === 30;
+
+      DATA.forEach(function(cp) {
+        var c = coords[cp.id];
+        var isDone = state.completed.indexOf(cp.id) !== -1;
+        var isActive = !allDone && cp.id === activeId;
+        var isSummit = cp.id === 30;
+        var subArr = getSubArr(cp.id);
+        var subDone = subArr.filter(Boolean).length;
+        var hasNote = !!(state.notes[cp.id] && state.notes[cp.id].trim());
+        var isSelf = cp.tag.indexOf("ذاتي") !== -1 || cp.tag.indexOf("مشروع") !== -1;
+        var chosenTitle = (state.chosenProjects && state.chosenProjects[cp.id]) ? state.chosenProjects[cp.id].trim() : "";
+
+        var wrap = document.createElement("div");
+        var posCls = isSummit ? "label-top" : (c.xPct < 50 ? "label-right" : "label-left");
+        wrap.className = "node-wrap " + posCls + " " + (isDone ? "completed" : (isActive ? "active" : "upcoming")) + (isSummit ? " summit" : "");
+        wrap.setAttribute("data-id", String(cp.id));
+        wrap.style.left = c.xPct + "%";
+        wrap.style.top = c.y + "px";
+
+        var icon = String(cp.id);
+        if (isSummit) {
+          icon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>';
+        } else if (isDone) {
+          icon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        }
+
+        wrap.innerHTML =
+          '<div class="node-btn">' + icon + (hasNote ? '<span class="node-note-dot"></span>' : '') + '</div>' +
+          '<div class="node-label">' +
+            (isSummit ? '' : '<span class="node-tag' + (isSelf ? ' self' : '') + '">' + cp.tag + '</span><span class="node-timeframe">' + cp.timeframe.split("•")[0].trim() + '</span><br>') +
+            cp.id + '. ' + (chosenTitle ? chosenTitle : cp.title) +
+            '<span class="node-subcount">' + (isDone ? "مكتملة ✓" : (subDone + "/3 معايير")) + '</span>' +
+            '<button type="button" class="node-guide-btn" data-guide-id="' + cp.id + '">📖 تفاصيل وكيف أسويه + AI</button>' +
+          '</div>';
+        wrap.addEventListener("click", function(e) {
+          var gBtn = e.target.closest && e.target.closest(".node-guide-btn");
+          openSheet(cp.id, !!gBtn);
+        });
+        mapCanvas.appendChild(wrap);
+      });
+
+      var done = state.completed.length;
+      var pct = Math.round((done / 30) * 100);
+      progText.textContent = done + "/30 محطة";
+      progPct.textContent = pct + "%";
+      progFill.style.width = pct + "%";
+      var curCp = DATA.filter(function(d) { return d.id === activeId; })[0];
+      var curReg = REGIONS.filter(function(r) { return r.id === curCp.region; })[0];
+      hudRegion.textContent = curReg.name;
+      hudLastActive.textContent = state.lastActive ? "آخر نشاط: " + state.lastActive : "جاهز للانطلاق";
+    }
+
+    function openSheet(id, autoOpenGuide) {
+      modalId = id;
+      var cp = DATA.filter(function(d) { return d.id === id; })[0];
+      var reg = REGIONS.filter(function(r) { return r.id === cp.region; })[0];
+      var subs = getSubArr(id);
+      var isDone = state.completed.indexOf(id) !== -1;
+      var guide = getCheckpointGuide(cp);
+
+      sheetRegion.textContent = "محطة #" + id + " • " + cp.tag;
+      sheetTime.textContent = "⏱️ " + cp.timeframe + " • " + cp.meta;
+      sheetTitle.textContent = cp.title;
+      sheetMomentArt.innerHTML = momentSvg(reg.kind);
+      sheetMomentCaption.textContent = reg.name;
+      sheetWhy.textContent = "لماذا هذه المحطة مهمة؟ " + cp.why;
+      sheetBuildText.textContent = cp.canBuild;
+
+      // Populate Execution + AI Guide
+      guideWhat.textContent = guide.what;
+      guideHow.innerHTML = guide.how.replace(/\n/g, "<br>");
+      guideAi.textContent = guide.aiHelp;
+      guideCopyPromptBtn.onclick = function() {
+        var latestGuide = getCheckpointGuide(cp);
+        copyText(latestGuide.aiPrompt, "تم نسخ برومبت المحطة #" + id + "!");
+      };
+      var openG = !!autoOpenGuide;
+      guidePanel.classList.toggle("open", openG);
+      guideToggleBtn.setAttribute("aria-expanded", String(openG));
+      guideArrow.textContent = openG ? "▲" : "▼";
+
+      // Freedom to choose own project + Required Tech Stack
+      if (cp.techReq && cp.techReq.length) {
+        customProjBox.classList.add("show");
+        customProjTechs.innerHTML = cp.techReq.map(function(t) {
+          return '<span class="proj-tag">' + t + '</span>';
+        }).join("");
+        customProjInput.value = (state.chosenProjects && state.chosenProjects[id]) ? state.chosenProjects[id] : "";
+      } else {
+        customProjBox.classList.remove("show");
+      }
+
+      sheetNote.value = state.notes[id] || "";
+
+      sheetSubtasks.innerHTML = "";
+      cp.subs.forEach(function(label, idx) {
+        var row = document.createElement("label");
+        row.className = "subtask-item" + (subs[idx] ? " checked" : "");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!subs[idx];
+        var span = document.createElement("span");
+        span.textContent = label;
+        cb.addEventListener("change", function() {
+          subs[idx] = cb.checked;
+          row.classList.toggle("checked", cb.checked);
+          safeSave(true);
+          if (state.completed.indexOf(id) === -1) {
+            sheetCompleteBtn.classList.toggle("ready", subs.every(Boolean));
+          }
+          renderMap();
+        });
+        row.appendChild(cb);
+        row.appendChild(span);
+        sheetSubtasks.appendChild(row);
+      });
+
+      var allSubs = subs.every(Boolean);
+      sheetCompleteBtn.textContent = isDone ? "مكتملة — إلغاء الإكمال" : "تحديد المحطة كمكتملة";
+      sheetCompleteBtn.classList.toggle("undo", isDone);
+      sheetCompleteBtn.classList.toggle("ready", !isDone && allSubs);
+
+      prevBtn.disabled = id <= 1;
+      nextBtn.disabled = id >= 30;
+      sheetBackdrop.classList.add("open");
+    }
+
+    function closeSheet() {
+      sheetBackdrop.classList.remove("open");
+      modalId = null;
+    }
+
+    // 3-Step Reset UI updater inside Settings
+    function updateResetUI() {
+      rStep1.classList.toggle("active", resetStep >= 1);
+      rStep2.classList.toggle("active", resetStep >= 2);
+      rStep3.classList.toggle("active", resetStep >= 3);
+      cancelResetBtn.classList.toggle("show", resetStep > 0);
+
+      if (resetStep === 0) {
+        resetDesc.textContent = "لمسح جميع المحطات المكتملة والملاحظات والبدء من الصفر، يجب تأكيد العملية 3 مرات متتالية لحماية تقدمك.";
+        resetBtn.textContent = "إعادة ضبط الإنجاز (التأكيد 1 من 3)";
+        resetBtn.classList.remove("armed");
+      } else if (resetStep === 1) {
+        resetDesc.textContent = "التأكيد الأول تم! هل أنت متأكد أنك تريد مسح كل إنجازاتك في الخريطة؟";
+        resetBtn.textContent = "نعم، متأكد — اضغط للتأكيد (2 من 3)";
+        resetBtn.classList.add("armed");
+      } else if (resetStep === 2) {
+        resetDesc.textContent = "تحذير نهائي! بالضغط الآن سيتم حذف جميع المحطات والملاحظات والمهام نهائياً ولا يمكن التراجع.";
+        resetBtn.textContent = "التأكيد الأخير (3 من 3) — امسح كل شيء الآن";
+        resetBtn.classList.add("armed");
+      }
+    }
+
+    function openSettings() {
+      resetStep = 0;
+      updateResetUI();
+      settingsBackdrop.classList.add("open");
+    }
+
+    function closeSettings() {
+      resetStep = 0;
+      updateResetUI();
+      settingsBackdrop.classList.remove("open");
+    }
+
+    function renderProjectsModal() {
+      tabProjBtn.classList.toggle("active", activeProjTab === "proj");
+      tabReadyBtn.classList.toggle("active", activeProjTab === "ready");
+      projectsContent.innerHTML = "";
+
+      if (activeProjTab === "proj") {
+        var intro = document.createElement("div");
+        intro.className = "sheet-why";
+        intro.style.marginBottom = "10px";
+        intro.textContent = "حرية الاختيار لك بالكامل! اكتب أي فكرة تطبيق تتحمس لبنائها في كل مستوى، والتزم فقط بتطبيق «التقنيات المطلوبة» ثم انسخ البرومبت الجاهز للذكاء الاصطناعي.";
+        projectsContent.appendChild(intro);
+
+        TECH_BLUEPRINTS.forEach(function(bp) {
+          var card = document.createElement("div");
+          card.className = "proj-card";
+          var tagsHtml = bp.tags.map(function(t) { return '<span class="proj-tag">' + t + '</span>'; }).join("");
+          var savedName = (state.chosenProjects && state.chosenProjects[bp.key]) ? state.chosenProjects[bp.key] : "";
+
+          card.innerHTML =
+            '<div class="proj-head">' +
+              '<div class="proj-title">' + bp.title + '</div>' +
+              '<span class="proj-lvl">' + bp.level + '</span>' +
+            '</div>' +
+            '<p class="proj-desc">' + bp.desc + '</p>' +
+            '<div style="font-size:11px;font-weight:800;color:var(--teal);margin-bottom:4px;">التقنيات المطلوبة في هذا المشروع:</div>' +
+            '<div class="proj-tags">' + tagsHtml + '</div>';
+
+          var inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "custom-proj-input";
+          inp.style.marginBottom = "8px";
+          inp.placeholder = "اكتب فكرة تطبيقك التي اخترتها هنا...";
+          inp.value = savedName;
+          inp.addEventListener("input", function() {
+            if (!state.chosenProjects) state.chosenProjects = {};
+            state.chosenProjects[bp.key] = inp.value;
+            safeSave(true);
+          });
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "copy-prompt-btn";
+          btn.textContent = "نسخ برومبت AI مخصص لفكرتك المختارة";
+          btn.addEventListener("click", function() {
+            var chosen = (inp.value && inp.value.trim()) ? inp.value.trim() : "فكرة تطبيقي الخاص";
+            var finalPrompt = bp.promptPrefix.replace("{APP}", chosen);
+            copyText(finalPrompt, "تم نسخ برومبت مشروعك المختار!");
+          });
+
+          card.appendChild(inp);
+          card.appendChild(btn);
+          projectsContent.appendChild(card);
+        });
+      } else {
+        READINESS_MILESTONES.forEach(function(m) {
+          var card = document.createElement("div");
+          card.className = "proj-card";
+          card.innerHTML =
+            '<div class="proj-title" style="margin-bottom:5px;color:var(--teal);">⏱️ ' + m.stage + '</div>' +
+            '<p class="proj-desc" style="margin:0;">' + m.items + '</p>';
+          projectsContent.appendChild(card);
+        });
+      }
+    }
+
+    function jumpToActive(smooth) {
+      var el = mapCanvas.querySelector('.node-wrap[data-id="' + getActiveId() + '"]');
+      if (!el) return;
+      var y = window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.56;
+      window.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
+    }
+
+    function toggleDrawer(forceOpen) {
+      var isOpen = typeof forceOpen === "boolean" ? forceOpen : !goalsDrawer.classList.contains("open");
+      goalsDrawer.classList.toggle("open", isOpen);
+      goalsBtn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function doExport() {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "builders-atlas-2027-ar.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("تم تصدير النسخة الاحتياطية");
+      } catch (e) {
+        toast("التصدير غير متاح حالياً");
+      }
+    }
+
+    // Event bindings
+    sheetCompleteBtn.addEventListener("click", function() {
+      if (!modalId) return;
+      var idx = state.completed.indexOf(modalId);
+      if (idx >= 0) {
+        state.completed.splice(idx, 1);
+        toast("تمت إعادة فتح المحطة #" + modalId);
+      } else {
+        state.completed.push(modalId);
+        toast(modalId === 30 ? "مبارك الوصول للقمة! أهلاً بك في Godot!" : "أحسنت! تم إكمال المحطة #" + modalId);
+      }
+      safeSave(true);
+      renderMap();
+      openSheet(modalId);
+    });
+
+    sheetNote.addEventListener("input", function() {
+      if (!modalId) return;
+      state.notes[modalId] = sheetNote.value;
+      safeSave(true);
+    });
+
+    guideToggleBtn.addEventListener("click", function() {
+      var isOpen = !guidePanel.classList.contains("open");
+      guidePanel.classList.toggle("open", isOpen);
+      guideToggleBtn.setAttribute("aria-expanded", String(isOpen));
+      guideArrow.textContent = isOpen ? "▲" : "▼";
+    });
+
+    customProjInput.addEventListener("input", function() {
+      if (!modalId) return;
+      if (!state.chosenProjects) state.chosenProjects = {};
+      state.chosenProjects[modalId] = customProjInput.value;
+      safeSave(true);
+      renderMap();
+    });
+
+    sheetCloseBtn.addEventListener("click", closeSheet);
+    sheetBackdrop.addEventListener("click", function(e) {
+      if (e.target === sheetBackdrop) closeSheet();
+    });
+    prevBtn.addEventListener("click", function() { if (modalId > 1) openSheet(modalId - 1); });
+    nextBtn.addEventListener("click", function() { if (modalId < 30) openSheet(modalId + 1); });
+
+    jumpBtn.addEventListener("click", function() { jumpToActive(true); });
+    goalsBtn.addEventListener("click", function() { toggleDrawer(); });
+    stripOpenBtn.addEventListener("click", function() { toggleDrawer(); });
+
+    settingsBtn.addEventListener("click", openSettings);
+    settingsCloseBtn.addEventListener("click", closeSettings);
+    settingsBackdrop.addEventListener("click", function(e) {
+      if (e.target === settingsBackdrop) closeSettings();
+    });
+
+    projectsBtn.addEventListener("click", function() {
+      renderProjectsModal();
+      projectsBackdrop.classList.add("open");
+    });
+    projectsCloseBtn.addEventListener("click", function() {
+      projectsBackdrop.classList.remove("open");
+    });
+    projectsBackdrop.addEventListener("click", function(e) {
+      if (e.target === projectsBackdrop) projectsBackdrop.classList.remove("open");
+    });
+    tabProjBtn.addEventListener("click", function() {
+      activeProjTab = "proj";
+      renderProjectsModal();
+    });
+    tabReadyBtn.addEventListener("click", function() {
+      activeProjTab = "ready";
+      renderProjectsModal();
+    });
+
+    exportBtn.addEventListener("click", doExport);
+    importBtn.addEventListener("click", function() { importFile.click(); });
+
+    importFile.addEventListener("change", function(e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var parsed = JSON.parse(String(ev.target.result));
+          state = Object.assign(defaultState(), parsed);
+          safeSave(true);
+          syncDrawer();
+          renderMap();
+          closeSettings();
+          toast("تم استيراد النسخة الاحتياطية بنجاح!");
+        } catch (err) {
+          toast("ملف JSON غير صالح");
+        }
+      };
+      reader.readAsText(f);
+      importFile.value = "";
+    });
+
+    // 3-Confirmation Reset Handler
+    resetBtn.addEventListener("click", function() {
+      if (resetStep < 2) {
+        resetStep++;
+        updateResetUI();
+      } else {
+        resetStep = 0;
+        state = defaultState();
+        safeSave(false);
+        syncDrawer();
+        renderMap();
+        closeSettings();
+        jumpToActive(true);
+        toast("تمت إعادة ضبط الإنجاز بالكامل");
+      }
+    });
+
+    cancelResetBtn.addEventListener("click", function() {
+      resetStep = 0;
+      updateResetUI();
+      toast("تم إلغاء إعادة الضبط");
+    });
+
+    lowEnergyBtn.addEventListener("click", function() {
+      state.lowEnergy = !state.lowEnergy;
+      syncDrawer();
+      safeSave(false);
+    });
+
+    ytBtn.addEventListener("click", function() {
+      state.ytIdx = ((state.ytIdx || 0) + 1) % YT_STATES.length;
+      syncDrawer();
+      safeSave(true);
+    });
+
+    codedTodayBtn.addEventListener("click", function() {
+      var next = !isCodedToday();
+      state.codedToday = next;
+      state.codedDate = next ? todayStamp() : "";
+      safeSave(true);
+      renderDailyWidget();
+    });
+
+    var durBtns = document.querySelectorAll(".dw-pill[data-dur]");
+    for (var db = 0; db < durBtns.length; db++) {
+      durBtns[db].addEventListener("click", function() {
+        state.codedDuration = this.getAttribute("data-dur");
+        state.codedToday = true;
+        state.codedDate = todayStamp();
+        safeSave(true);
+        renderDailyWidget();
+      });
+    }
+
+    dwForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      var val = dwInput.value.trim();
+      if (!val) return;
+      if (editingTaskId) {
+        for (var i = 0; i < state.dailyTasks.length; i++) {
+          if (state.dailyTasks[i].id === editingTaskId) {
+            state.dailyTasks[i].text = val;
+            break;
+          }
+        }
+        editingTaskId = null;
+        dwSubmitBtn.textContent = "إضافة";
+        toast("تم تحديث المهمة");
+      } else {
+        state.dailyTasks.unshift({ id: "dt-" + Date.now(), text: val, done: false });
+        toast("تمت إضافة المهمة اليومية");
+      }
+      dwInput.value = "";
+      safeSave(true);
+      renderDailyWidget();
+    });
+
+    copyRuleBtn.addEventListener("click", function() {
+      copyText(AI_RULE, "تم نسخ قاعدة المعلم الذكي!");
+    });
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderMap, 120);
+    });
+
+    computeLayout();
+    syncDrawer();
+    renderMap();
+    setTimeout(function() { jumpToActive(false); }, 80);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+})();
+</script>
+</body>
+</html>
